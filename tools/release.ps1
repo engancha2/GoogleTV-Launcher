@@ -6,7 +6,9 @@
 # Keep this file ASCII-only: Windows PowerShell 5.1 reads scripts without a BOM as ANSI.
 param(
     [Parameter(Mandatory = $true)][string]$Version,
-    [string]$Notes = ""
+    [string]$Notes = "",
+    # Optional last line of the version commit (e.g. a Co-Authored-By trailer).
+    [string]$Trailer = ""
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
@@ -35,7 +37,7 @@ Copy-Item (Join-Path $root "app\build\outputs\apk\release\app-release.apk") $apk
 
 # 3. Commit, tag, push.
 git add version.properties
-git commit -m "Version $Version"
+if ($Trailer) { git commit -m "Version $Version" -m $Trailer } else { git commit -m "Version $Version" }
 git tag -a "v$Version" -m "TV Launcher $Version"
 git push origin HEAD
 git push origin "v$Version"
