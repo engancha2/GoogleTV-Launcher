@@ -1,0 +1,16 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+examples/catalog/*.zip
+keystore.properties
+*.jks
+*.keystore
+
+# Local research (screenshots of other apps and of a family TV): not published.
+docs/research/
+.kotlin/

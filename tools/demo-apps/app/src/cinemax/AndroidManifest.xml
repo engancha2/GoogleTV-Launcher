@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CineMax is the demo app that publishes content rows (docs/CONTENT_ROWS.md), to test the launcher. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:hasCode="true"
+        tools:replace="android:hasCode">
+        <provider
+            android:name="com.example.demotv.RowsProvider"
+            android:authorities="${applicationId}.contentrows"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.mappscreen.tvlauncher.action.CONTENT_ROWS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.mappscreen.tvlauncher.content_rows.version"
+                android:value="1" />
+        </provider>
+    </application>
+</manifest>

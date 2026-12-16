@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../../../schema/template.schema.json",
+  "format": 1,
+  "id": "arcade",
+  "name": "Arcade",
+  "version": "1.0.0",
+  "author": "MappScreen",
+  "description": {
+    "en": "Arcade cabinet: a vertical wheel with all your apps, a big pixelated screen and INSERT COIN.",
+    "es": "Máquina arcade: una rueda vertical con todas tus apps, una pantalla grande pixelada e INSERT COIN."
+  },
+  "preview": "preview.webp",
+  "style": {
+    "font": "fonts/pixelada.ttf",
+    "displayFont": "fonts/pixelada.ttf",
+    "textColor": "#FFF4C2",
+    "secondaryTextColor": "#7FDBFF",
+    "accentColor": "#FF3EA5",
+    "textShadow": { "color": "#CCFF2BD6", "x": 0, "y": 0, "radius": 6 },
+    "buttonRadius": 0,
+    "background": { "type": "image", "image": "bg.png", "color": "#07040F" },
+    "glow": { "enabled": true, "opacity": 0.28, "x": 0.31, "y": 0.42, "radius": 0.5 },
+    "tile": {
+      "shape": "banner",
+      "width": 184,
+      "height": 104,
+      "cornerRadius": 6,
+      "spacing": 0,
+      "background": "#1A1033",
+      "iconSize": 48,
+      "label": "never",
+      "border": { "color": "#3B2A66", "width": 2 },
+      "focus": { "scale": 1.08, "borderColor": "#FFE066", "borderWidth": 4, "glow": true }
+    }
+  },
+  "layout": {
+    "padding": [44, 22, 20, 18],
+    "spacing": 12,
+    "sidebar": {
+      "width": 380,
+      "position": "end",
+      "background": "#00000000",
+      "padding": [10, 27, 28, 27],
+      "sections": [
+        { "type": "apps", "source": "all", "display": "wheel", "height": 486, "showTitle": false }
+      ]
+    },
+    "sections": [
+      { "type": "text", "text": "★ ARCADE ★", "size": 30, "align": "center", "color": "#FF6AD5", "displayFont": true },
+      {
+        "type": "hero", "height": 318, "art": true, "artAlign": "top", "align": "center",
+        "nameSize": 20, "hint": false, "pixelate": 3, "artRadius": 4,
+        "artBorder": { "color": "#7FDBFF", "width": 3 }
+      },
+      { "type": "text", "text": "INSERT COIN", "size": 15, "align": "center", "color": "#FFE066", "blink": true },
+      { "type": "buttons", "buttons": ["inputs", "templates", "launcher", "settings"], "align": "center" }
+    ]
+  }
+}

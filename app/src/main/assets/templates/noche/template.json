@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../../schema/template.schema.json",
+  "format": 1,
+  "id": "noche",
+  "name": { "en": "Night", "es": "Noche" },
+  "version": "1.0.0",
+  "author": "MappScreen",
+  "description": {
+    "en": "Your favorite apps on top and every other app in a grid. Dark, with a glow that takes the color of the focused app.",
+    "es": "Tus apps favoritas arriba y el resto en una cuadrícula. Oscuro, con un brillo que toma el color de la app enfocada."
+  },
+  "style": {
+    "font": "sans-serif",
+    "displayFont": "sans-serif-light",
+    "textColor": "#FFFFFF",
+    "secondaryTextColor": "#99FFFFFF",
+    "accentColor": "#4F8CFF",
+    "background": { "type": "gradient", "colors": ["#04060B", "#0B1322"], "angle": 180 },
+    "glow": { "enabled": true, "opacity": 0.34, "x": 0.5, "y": 0.0, "radius": 0.85 },
+    "tile": {
+      "shape": "banner",
+      "width": 160,
+      "height": 90,
+      "cornerRadius": 12,
+      "spacing": 18,
+      "background": "#1AFFFFFF",
+      "label": "focused",
+      "labelSize": 13,
+      "focus": { "scale": 1.12, "borderColor": "#FFFFFF", "borderWidth": 3, "glow": true }
+    }
+  },
+  "layout": {
+    "padding": [48, 27, 48, 27],
+    "spacing": 18,
+    "sections": [
+      { "type": "header", "clock": true, "date": true, "clockSize": 30, "buttons": ["inputs", "templates", "launcher", "settings"] },
+      { "type": "hero", "height": 84, "nameSize": 34, "hint": true, "art": false },
+      { "type": "apps", "source": "favorites", "display": "row", "showTitle": false },
+      { "type": "apps", "source": "others", "display": "grid", "columns": 5, "title": { "en": "Apps", "es": "Aplicaciones" } }
+    ]
+  }
+}

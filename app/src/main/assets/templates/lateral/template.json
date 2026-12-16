@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../../schema/template.schema.json",
+  "format": 1,
+  "id": "lateral",
+  "name": { "en": "Sidebar", "es": "Lateral" },
+  "version": "1.0.0",
+  "author": "MappScreen",
+  "description": {
+    "en": "Clock and favorites in a side panel, every app as an icon on the right.",
+    "es": "Reloj y favoritas en un panel lateral, y todas las apps como iconos a la derecha."
+  },
+  "style": {
+    "font": "sans-serif",
+    "displayFont": "sans-serif-thin",
+    "textColor": "#E2E8F0",
+    "secondaryTextColor": "#94A3B8",
+    "accentColor": "#38BDF8",
+    "background": { "type": "gradient", "colors": ["#0F172A", "#1E293B"], "angle": 135 },
+    "glow": { "enabled": true, "opacity": 0.22, "x": 1.0, "y": 1.0, "radius": 0.9 },
+    "tile": {
+      "shape": "icon",
+      "width": 118,
+      "height": 118,
+      "cornerRadius": 26,
+      "spacing": 20,
+      "background": "#14FFFFFF",
+      "iconSize": 64,
+      "label": "always",
+      "labelSize": 12,
+      "labelColor": "#CBD5E1",
+      "focus": { "scale": 1.1, "borderColor": "#38BDF8", "borderWidth": 3, "glow": true }
+    }
+  },
+  "layout": {
+    "padding": [34, 30, 48, 30],
+    "spacing": 18,
+    "sidebar": {
+      "width": 250,
+      "background": "#59020617",
+      "padding": [26, 30, 18, 30],
+      "sections": [
+        { "type": "clock", "size": 62, "date": true, "dateSize": 14, "align": "start", "light": true },
+        { "type": "apps", "source": "favorites", "display": "list", "title": { "en": "Favorites", "es": "Favoritos" }, "titleSize": 13, "tile": { "iconSize": 32, "labelSize": 15, "labelColor": "#E2E8F0" } },
+        { "type": "buttons", "buttons": ["templates", "launcher", "inputs", "settings"], "align": "start" }
+      ]
+    },
+    "sections": [
+      { "type": "apps", "source": "all", "display": "grid", "columns": 5, "title": { "en": "All apps", "es": "Todas las apps" }, "titleSize": 20 }
+    ]
+  }
+}

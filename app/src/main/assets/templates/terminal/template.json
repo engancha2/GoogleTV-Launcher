@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../../schema/template.schema.json",
+  "format": 1,
+  "id": "terminal",
+  "name": "Terminal",
+  "version": "1.0.0",
+  "author": "MappScreen",
+  "description": {
+    "en": "Green phosphor monitor: monospaced pixel font, scanlines, green apps and a blinking cursor.",
+    "es": "Monitor de fósforo verde: fuente pixelada monoespaciada, scanlines, apps en verde y cursor parpadeante."
+  },
+  "preview": "preview.webp",
+  "style": {
+    "font": "fonts/pixelada-mono.ttf",
+    "displayFont": "fonts/pixelada-mono.ttf",
+    "textColor": "#4DFF7C",
+    "secondaryTextColor": "#2BC45A",
+    "accentColor": "#D4FF4D",
+    "textShadow": { "color": "#AA33FF66", "x": 0, "y": 0, "radius": 5 },
+    "buttonRadius": 0,
+    "background": { "type": "image", "image": "bg.png", "color": "#020B05", "pixelated": true },
+    "glow": { "enabled": true, "opacity": 0.16, "x": 0.5, "y": 0.5, "radius": 0.8 },
+    "tile": {
+      "shape": "banner",
+      "width": 160,
+      "height": 90,
+      "cornerRadius": 0,
+      "spacing": 18,
+      "background": "#0A2412",
+      "iconSize": 40,
+      "label": "focused",
+      "labelSize": 12,
+      "labelColor": "#4DFF7C",
+      "tint": "#4DFF7C",
+      "pixelate": 2,
+      "border": { "color": "#1F7A3A", "width": 1 },
+      "focus": { "scale": 1.06, "borderColor": "#B8FFC9", "borderWidth": 2, "glow": false }
+    }
+  },
+  "layout": {
+    "padding": [60, 36, 60, 36],
+    "spacing": 12,
+    "sections": [
+      { "type": "header", "clock": true, "date": true, "clockSize": 24, "buttons": ["inputs", "templates", "launcher", "settings"] },
+      { "type": "text", "text": { "en": "SYSTEM READY. CHOOSE A PROGRAM", "es": "SISTEMA LISTO. ELIGE UN PROGRAMA" }, "size": 12, "color": "#2BC45A", "cursor": "_" },
+      { "type": "apps", "source": "favorites", "display": "row", "title": { "en": "tv@home:~$ ls favorites/", "es": "tv@casa:~$ ls favoritos/" }, "titleSize": 12 },
+      { "type": "apps", "source": "others", "display": "grid", "columns": 6, "title": { "en": "tv@home:~$ ls apps/", "es": "tv@casa:~$ ls apps/" }, "titleSize": 12 },
+      { "type": "text", "text": { "en": "tv@home:~$ ", "es": "tv@casa:~$ " }, "size": 12, "cursor": true }
+    ]
+  }
+}

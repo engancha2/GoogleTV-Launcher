@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Launcher" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:colorAccent">#4F8CFF</item>
+        <item name="android:colorPrimary">#0B1322</item>
+        <item name="android:colorPrimaryDark">#04060B</item>
+        <item name="android:alertDialogTheme">@style/Theme.Launcher.Dialog</item>
+    </style>
+
+    <style name="Theme.Launcher.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#4F8CFF</item>
+    </style>
+</resources>

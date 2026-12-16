@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../../schema/template.schema.json",
+  "format": 1,
+  "id": "pixel",
+  "name": "Pixel",
+  "version": "1.1.0",
+  "author": "MappScreen",
+  "description": {
+    "en": "8-bit dusk landscape and pixel font, with crisp app art you can read. Press start!",
+    "es": "Paisaje 8-bit al anochecer y fuente pixelada, con los iconos nítidos para que se lean. ¡Pulsa start!"
+  },
+  "preview": "preview.png",
+  "style": {
+    "font": "fonts/pixelada.ttf",
+    "displayFont": "fonts/pixelada.ttf",
+    "textColor": "#FFF6D5",
+    "secondaryTextColor": "#D9C9FF",
+    "accentColor": "#FFD23F",
+    "textShadow": { "color": "#1B1036", "x": 2, "y": 2, "radius": 0 },
+    "buttonRadius": 0,
+    "background": { "type": "image", "image": "bg.png", "color": "#1B1036", "pixelated": true },
+    "glow": false,
+    "tile": {
+      "shape": "banner",
+      "width": 160,
+      "height": 90,
+      "cornerRadius": 0,
+      "spacing": 22,
+      "background": "#35195A",
+      "iconSize": 40,
+      "label": "focused",
+      "labelSize": 10,
+      "labelColor": "#FFD23F",
+      "border": { "color": "#1B1036", "width": 2 },
+      "shadow": { "color": "#B31B1036", "x": 5, "y": 5 },
+      "focus": { "scale": 1.1, "borderColor": "#FFD23F", "borderWidth": 3, "glow": false }
+    }
+  },
+  "layout": {
+    "padding": [48, 27, 48, 27],
+    "spacing": 14,
+    "sections": [
+      { "type": "header", "clock": true, "date": true, "clockSize": 30, "buttons": ["inputs", "templates", "launcher", "settings"] },
+      { "type": "hero", "height": 40, "nameSize": 20, "hint": false, "art": false },
+      { "type": "text", "text": { "en": "▶ PRESS OK TO PLAY", "es": "▶ PULSA OK PARA JUGAR" }, "size": 10, "color": "#FFD23F", "blink": true },
+      { "type": "apps", "source": "favorites", "display": "row", "title": { "en": "★ FAVORITES", "es": "★ FAVORITOS" }, "titleSize": 15 },
+      { "type": "apps", "source": "others", "display": "grid", "columns": 5, "title": { "en": "ALL APPS", "es": "TODAS LAS APPS" }, "titleSize": 15 }
+    ]
+  }
+}

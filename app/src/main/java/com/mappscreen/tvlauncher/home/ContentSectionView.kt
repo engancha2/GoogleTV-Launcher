@@ -1,0 +1,220 @@
+package com.mappscreen.tvlauncher.home
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Outline
+import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.View
+import android.view.ViewOutlineProvider
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.mappscreen.tvlauncher.launcher
+import com.mappscreen.tvlauncher.media.ContentImages
+import com.mappscreen.tvlauncher.media.ContentItem
+import com.mappscreen.tvlauncher.media.ContentRow
+import com.mappscreen.tvlauncher.template.Section
+import com.mappscreen.tvlauncher.util.Colors
+import kotlin.math.roundToInt
+
+/**
+ * Rows published by other apps (docs/CONTENT_ROWS.md): "Continue watching", "Next up"…
+ * One title + one horizontal row of cards per content row, with the template's look.
+ */
+class ContentSectionView(
+    ctx: Context,
+    private val spec: Section.Content,
+    private val skin: Skin,
+    private val callbacks: HomeCallbacks,
+) : LinearLayout(ctx) {
+    private val repo = ctx.launcher.contentRows
+    private val listener: () -> Unit = { rebuild() }
+    private var shownKeys: List<String> = emptyList()
+
+    init {
+        orientation = VERTICAL
+        clipChildren = false
+        clipToPadding = false
+        rebuild()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        repo.addListener(listener)
+    }
+
+    override fun onDetachedFromWindow() {
+        repo.removeListener(listener)
+        super.onDetachedFromWindow()
+    }
+
+    /** Rows to show: not hidden by the user, and not from an app the parental control blocks now. */
+    private fun visibleRows(): List<ContentRow> {
+        val app = context.launcher
+        val hidden = app.prefs.hiddenContentSources
+        return repo.rows.filter { it.source.pkg !in hidden && app.parental.check(it.source.pkg) == null }
+    }
+
+    fun rebuild() {
+        val rows = visibleRows()
+        val keys = rows.map { r -> r.key + ":" + r.items.joinToString(",") { it.id + "@" + it.progress } }
+        if (keys == shownKeys && childCount > 0) return
+        shownKeys = keys
+        // Keep the focus on the same item when the data refreshes.
+        val focused = findFocus() as? ContentCardView
+        val focusKey = focused?.let { it.row.key + "/" + it.item.id }
+        removeAllViews()
+        visibility = if (rows.isEmpty()) GONE else VISIBLE
+        val u = skin.u
+        rows.forEachIndexed { i, row ->
+            val title = TextView(context).apply {
+                text = "${row.title}  ·  ${row.source.label}"
+                skin.text(this, spec.titleSize, display = true)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }
+            addView(title, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { if (i > 0) topMargin = u.px(18) })
+            val strip = LinearLayout(context).apply {
+                orientation = HORIZONTAL
+                clipChildren = false
+                clipToPadding = false
+                setPadding(u.px(4), u.px(12), u.px(4), u.px(6))
+            }
+            row.items.forEachIndexed { j, item ->
+                val card = ContentCardView(context, row, item, skin)
+                card.setOnClickListener { callbacks.onContentClick(item) }
+                card.setOnLongClickListener {
+                    callbacks.onContentLongClick(row)
+                    true
+                }
+                strip.addView(card, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { if (j > 0) marginStart = u.px(18) })
+                if (focusKey == row.key + "/" + item.id) card.post { card.requestFocus() }
+            }
+            addView(TvHScroll(context, u.px(60)).apply { addView(strip) }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
+    }
+}
+
+/** A poster (2:3) or 16:9 card with an optional progress bar, the title and a subtitle. */
+class ContentCardView(ctx: Context, val row: ContentRow, val item: ContentItem, private val skin: Skin) : LinearLayout(ctx) {
+    private val frame = FrameLayout(ctx)
+    private val border = GradientDrawable()
+    private val cardW: Int
+    private val cardH: Int
+
+    init {
+        orientation = VERTICAL
+        isFocusable = true
+        isClickable = true
+        isLongClickable = true
+        clipChildren = false
+        clipToPadding = false
+        if (android.os.Build.VERSION.SDK_INT >= 26) defaultFocusHighlightEnabled = false
+        contentDescription = listOfNotNull(item.title, item.subtitle).joinToString(". ")
+        val u = skin.u
+        val ts = skin.style.tile
+        cardW = if (row.landscape) u.px(196) else u.px(104)
+        cardH = if (row.landscape) (cardW * 9f / 16f).roundToInt() else (cardW * 3f / 2f).roundToInt()
+        val radius = u.pxf(ts.cornerRadius).coerceAtMost(cardW / 4f)
+
+        frame.background = GradientDrawable().apply {
+            cornerRadius = radius
+            setColor(Colors.withAlpha(skin.style.textColor, 0.08f))
+        }
+        frame.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(v: View, o: Outline) = o.setRoundRect(0, 0, v.width, v.height, radius)
+        }
+        frame.clipToOutline = true
+        val image = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        frame.addView(image, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        ContentImages.load(ctx, image, item.image, cardW, cardH)
+
+        item.progress?.takeIf { it > 0f }?.let { p ->
+            val barH = u.px(4).coerceAtLeast(3)
+            val track = View(ctx).apply { setBackgroundColor(0x66000000) }
+            frame.addView(track, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, barH, Gravity.BOTTOM))
+            val bar = View(ctx).apply { setBackgroundColor(skin.style.accentColor) }
+            frame.addView(bar, FrameLayout.LayoutParams((cardW * p).roundToInt().coerceAtLeast(barH), barH, Gravity.BOTTOM or Gravity.START))
+        }
+        border.cornerRadius = radius
+        border.setColor(0)
+        border.setStroke(u.px(ts.focus.borderWidth.coerceAtLeast(2)), ts.focus.borderColor)
+        addView(frame, LayoutParams(cardW, cardH))
+
+        addView(TextView(ctx).apply {
+            text = item.title
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            skin.text(this, 12)
+        }, LayoutParams(cardW, LayoutParams.WRAP_CONTENT).apply { topMargin = u.px(8) })
+        item.subtitle?.let { s ->
+            addView(TextView(ctx).apply {
+                text = s
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                skin.text(this, 10, skin.style.secondaryTextColor)
+            }, LayoutParams(cardW, LayoutParams.WRAP_CONTENT).apply { topMargin = u.px(3) })
+        }
+    }
+
+    /** What fills the background while this card has the focus. */
+    val backdrop: Uri get() = item.backdrop ?: item.image
+
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        val s = if (gainFocus) skin.style.tile.focus.scale.coerceAtMost(1.12f) else 1f
+        frame.animate().scaleX(s).scaleY(s).setDuration(160).start()
+        frame.foreground = if (gainFocus) border else null
+        translationZ = if (gainFocus) skin.u.pxf(12) else 0f
+        frame.elevation = if (gainFocus) skin.u.pxf(10) else 0f
+        val shift = if (gainFocus) cardH * (s - 1f) / 2f else 0f
+        for (i in 1 until childCount) getChildAt(i).animate().translationY(shift).setDuration(160).start()
+    }
+}
+
+/**
+ * The art of the focused content card, behind the whole home screen (dimmed so the text stays
+ * readable). Two images crossfade when the focus moves.
+ */
+class ContentBackdropView(ctx: Context) : FrameLayout(ctx) {
+    private val a = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0f }
+    private val b = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0f }
+    private var front = a
+    private var current: Uri? = null
+
+    init {
+        addView(a, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(b, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        // Darker at the left and bottom, where the texts and rows are.
+        addView(View(ctx).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xE6000000.toInt(), 0x99000000.toInt(), 0x33000000))
+        }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(View(ctx).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xCC000000.toInt(), 0x00000000))
+        }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        alpha = 0f
+        isFocusable = false
+        setBackgroundColor(Color.TRANSPARENT)
+    }
+
+    fun show(uri: Uri?) {
+        if (uri == current) return
+        current = uri
+        if (uri == null) {
+            animate().alpha(0f).setDuration(350).start()
+            return
+        }
+        val next = if (front === a) b else a
+        val w = resources.displayMetrics.widthPixels / 2
+        ContentImages.load(context, next, uri, w, (w * 9f / 16f).roundToInt())
+        next.animate().alpha(1f).setDuration(450).start()
+        front.animate().alpha(0f).setDuration(450).start()
+        front = next
+        animate().alpha(1f).setDuration(350).start()
+    }
+}

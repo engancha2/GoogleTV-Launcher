@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mappscreen.com/launcher/schema/template-v1.json",
+  "title": "TV Launcher template (format 1)",
+  "description": "template.json of a TV Launcher template. Sizes are in units of a 960x540 canvas (about dp on a 1080p TV). See docs/TEMPLATES.md.",
+  "type": "object",
+  "required": ["format", "id", "name"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$", "not": { "enum": ["noche", "cine", "lateral", "zen", "pixel", "terminal", "aurora", "pop", "arcade", "estante"] } },
+    "name": { "$ref": "#/$defs/text" },
+    "version": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+){0,3}([-.][A-Za-z0-9]+)?$" },
+    "author": { "type": "string", "maxLength": 80 },
+    "description": { "$ref": "#/$defs/text" },
+    "preview": { "$ref": "#/$defs/path" },
+    "style": { "$ref": "#/$defs/style" },
+    "layout": { "$ref": "#/$defs/layout" }
+  },
+  "$defs": {
+    "text": {
+      "description": "A string, or a map of language code to string: {\"en\": \"Apps\", \"es\": \"Aplicaciones\"}",
+      "oneOf": [
+        { "type": "string", "maxLength": 400 },
+        { "type": "object", "additionalProperties": { "type": "string", "maxLength": 400 }, "minProperties": 1 }
+      ]
+    },
+    "path": { "type": "string", "pattern": "^(?!/)(?!.*\\.\\.)[^:\\\\]+$", "description": "Relative path inside the template .zip" },
+    "color": {
+      "type": "string",
+      "description": "#RGB, #ARGB, #RRGGBB or #AARRGGBB",
+      "pattern": "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "font": {
+      "type": "string",
+      "description": "System family (sans-serif, sans-serif-light, sans-serif-thin, sans-serif-medium, sans-serif-black, sans-serif-condensed, sans-serif-condensed-light, serif, monospace, casual, cursive) or a .ttf/.otf path inside the template"
+    },
+    "align": { "enum": ["start", "center", "end"] },
+    "shadow": {
+      "type": "object",
+      "description": "Offset shadow in canvas units. radius 0 = hard shadow (no blur); x = y = 0 with a radius = glow",
+      "properties": {
+        "color": { "$ref": "#/$defs/color" },
+        "x": { "type": "number", "minimum": -40, "maximum": 40 },
+        "y": { "type": "number", "minimum": -40, "maximum": 40 },
+        "radius": { "type": "number", "minimum": 0, "maximum": 40 }
+      },
+      "additionalProperties": false
+    },
+    "insets": {
+      "oneOf": [
+        { "type": "number", "minimum": 0, "maximum": 300 },
+        { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 300 }, "minItems": 1, "maxItems": 4 },
+        {
+          "type": "object",
+          "properties": {
+            "left": { "type": "number" }, "top": { "type": "number" },
+            "right": { "type": "number" }, "bottom": { "type": "number" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "style": {
+      "type": "object",
+      "properties": {
+        "font": { "$ref": "#/$defs/font" },
+        "displayFont": { "$ref": "#/$defs/font" },
+        "textColor": { "$ref": "#/$defs/color" },
+        "secondaryTextColor": { "$ref": "#/$defs/color" },
+        "accentColor": { "$ref": "#/$defs/color" },
+        "background": {
+          "oneOf": [
+            { "$ref": "#/$defs/color" },
+            {
+              "type": "object",
+              "properties": {
+                "type": { "enum": ["color", "gradient", "image"] },
+                "color": { "$ref": "#/$defs/color" },
+                "colors": { "type": "array", "items": { "$ref": "#/$defs/color" }, "minItems": 1, "maxItems": 8 },
+                "angle": { "type": "number", "description": "CSS convention: 180 = top to bottom, 90 = left to right" },
+                "image": { "$ref": "#/$defs/path" },
+                "dim": { "type": "number", "minimum": 0, "maximum": 1 },
+                "pixelated": { "type": "boolean", "description": "Enlarge the image without smoothing (pixel art)" }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "glow": {
+          "oneOf": [
+            { "type": "boolean" },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+                "x": { "type": "number", "minimum": -1, "maximum": 2 },
+                "y": { "type": "number", "minimum": -1, "maximum": 2 },
+                "radius": { "type": "number", "minimum": 0.05, "maximum": 3 }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "tile": { "$ref": "#/$defs/tile" },
+        "textShadow": { "$ref": "#/$defs/shadow", "description": "Shadow or glow on every text" },
+        "buttonRadius": { "type": "number", "minimum": -1, "maximum": 100, "description": "Corner radius of the buttons; -1 = circle (default)" }
+      },
+      "additionalProperties": false
+    },
+    "tile": {
+      "type": "object",
+      "properties": {
+        "shape": { "enum": ["banner", "icon", "circle"] },
+        "width": { "type": "number", "minimum": 32, "maximum": 640 },
+        "height": { "type": "number", "minimum": 32, "maximum": 400 },
+        "cornerRadius": { "type": "number", "minimum": 0, "maximum": 320 },
+        "spacing": { "type": "number", "minimum": 0, "maximum": 120 },
+        "background": { "oneOf": [{ "$ref": "#/$defs/color" }, { "const": "auto" }] },
+        "iconSize": { "type": "number", "minimum": 12, "maximum": 256 },
+        "label": { "enum": ["always", "focused", "never"] },
+        "labelSize": { "type": "number", "minimum": 6, "maximum": 48 },
+        "labelColor": { "$ref": "#/$defs/color" },
+        "border": {
+          "type": "object",
+          "description": "Border that is always visible; the focus border replaces it while focused",
+          "properties": {
+            "color": { "$ref": "#/$defs/color" },
+            "width": { "type": "number", "minimum": 0, "maximum": 12 }
+          },
+          "additionalProperties": false
+        },
+        "shadow": {
+          "description": "Solid shadow behind the tile; true uses black, 5 units down and right",
+          "oneOf": [{ "type": "boolean" }, { "$ref": "#/$defs/shadow" }]
+        },
+        "pixelate": { "type": "number", "minimum": 0, "maximum": 32, "description": "Size of each pixel of the app art in canvas units (0 = off)" },
+        "tint": {
+          "description": "Paints the app art in shades of one color, or \"none\"",
+          "oneOf": [{ "$ref": "#/$defs/color" }, { "const": "none" }]
+        },
+        "focus": {
+          "type": "object",
+          "properties": {
+            "scale": { "type": "number", "minimum": 1, "maximum": 1.5 },
+            "borderColor": { "$ref": "#/$defs/color" },
+            "borderWidth": { "type": "number", "minimum": 0, "maximum": 12 },
+            "glow": { "type": "boolean" },
+            "shine": { "type": "boolean", "description": "Soft light reflection on the focused tile" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "padding": { "$ref": "#/$defs/insets" },
+        "spacing": { "type": "number", "minimum": 0, "maximum": 200 },
+        "sidebar": {
+          "type": "object",
+          "properties": {
+            "width": { "type": "number", "minimum": 80, "maximum": 600 },
+            "background": { "$ref": "#/$defs/color" },
+            "padding": { "$ref": "#/$defs/insets" },
+            "position": { "enum": ["start", "end"] },
+            "sections": { "$ref": "#/$defs/sections" }
+          },
+          "additionalProperties": false
+        },
+        "sections": { "$ref": "#/$defs/sections" }
+      },
+      "additionalProperties": false
+    },
+    "sections": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/section" } },
+    "buttons": {
+      "type": "array",
+      "items": { "enum": ["inputs", "templates", "launcher", "settings", "widgets"] },
+      "uniqueItems": true
+    },
+    "section": {
+      "type": "object",
+      "required": ["type"],
+      "oneOf": [
+        {
+          "properties": {
+            "type": { "const": "header" },
+            "clock": { "type": "boolean" },
+            "date": { "type": "boolean" },
+            "clockSize": { "type": "number", "minimum": 10, "maximum": 200 },
+            "buttons": { "$ref": "#/$defs/buttons" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "clock" },
+            "size": { "type": "number", "minimum": 10, "maximum": 300 },
+            "date": { "type": "boolean" },
+            "dateSize": { "type": "number", "minimum": 6, "maximum": 100 },
+            "align": { "$ref": "#/$defs/align" },
+            "light": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "hero" },
+            "height": { "type": "number", "minimum": 40, "maximum": 480 },
+            "nameSize": { "type": "number", "minimum": 10, "maximum": 120 },
+            "hint": { "type": "boolean" },
+            "art": { "type": "boolean" },
+            "artAlign": { "enum": ["end", "top"], "description": "Art to the right of the name, or above it as wide as the column" },
+            "align": { "$ref": "#/$defs/align" },
+            "backdrop": { "type": "boolean", "description": "Blurred art of the focused app behind the whole hero" },
+            "bleed": { "type": "boolean", "description": "Reach the screen edges, ignoring the layout padding" },
+            "artRadius": { "type": "number", "minimum": 0, "maximum": 200 },
+            "artBorder": {
+              "type": "object",
+              "properties": {
+                "color": { "$ref": "#/$defs/color" },
+                "width": { "type": "number", "minimum": 0, "maximum": 12 }
+              },
+              "additionalProperties": false
+            },
+            "pixelate": { "type": "number", "minimum": 0, "maximum": 32 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "apps" },
+            "source": {
+              "type": "string",
+              "pattern": "^(favorites|all|others|category:(games|video|music|photos|social|news|maps|productivity|other)(,(games|video|music|photos|social|news|maps|productivity|other))*)$"
+            },
+            "display": { "enum": ["row", "grid", "list", "wheel"] },
+            "height": { "type": "number", "minimum": 120, "maximum": 540, "description": "Height of a wheel" },
+            "columns": { "type": "integer", "minimum": 1, "maximum": 12 },
+            "title": { "$ref": "#/$defs/text" },
+            "showTitle": { "type": "boolean" },
+            "titleSize": { "type": "number", "minimum": 6, "maximum": 80 },
+            "max": { "type": "integer", "minimum": 0, "maximum": 500 },
+            "align": { "$ref": "#/$defs/align" },
+            "hideIfEmpty": { "type": "boolean" },
+            "tile": { "$ref": "#/$defs/tile" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "buttons" },
+            "buttons": { "$ref": "#/$defs/buttons" },
+            "align": { "$ref": "#/$defs/align" },
+            "orientation": { "enum": ["horizontal", "vertical"] }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "widgets" },
+            "title": { "$ref": "#/$defs/text" },
+            "showTitle": { "type": "boolean" },
+            "titleSize": { "type": "number", "minimum": 6, "maximum": 80 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "spacer" },
+            "height": { "type": "number", "minimum": 0, "maximum": 540 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": ["text"],
+          "properties": {
+            "type": { "const": "text" },
+            "text": { "$ref": "#/$defs/text" },
+            "size": { "type": "number", "minimum": 6, "maximum": 160 },
+            "color": { "$ref": "#/$defs/color" },
+            "align": { "$ref": "#/$defs/align" },
+            "displayFont": { "type": "boolean" },
+            "blink": { "type": "boolean", "description": "The whole text blinks" },
+            "cursor": {
+              "description": "Blinking cursor after the text: true = block, or up to 2 characters such as \"_\"",
+              "oneOf": [{ "type": "boolean" }, { "type": "string", "minLength": 1, "maxLength": 2 }]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

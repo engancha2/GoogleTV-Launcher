@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "templates": [
+    {
+      "id": "neon",
+      "name": {
+        "en": "Neon",
+        "es": "Neón"
+      },
+      "author": "Community example",
+      "version": "1.0.0",
+      "description": {
+        "en": "Example community template: synthwave wallpaper, rounded tiles and names always visible.",
+        "es": "Template de ejemplo de la comunidad: fondo synthwave, tiles redondeados y nombres siempre visibles."
+      },
+      "format": 1,
+      "download": "neon-1.0.0.zip",
+      "sha256": "96849bf7f2ce7bac02eb27ac0203f590731c3bf88596227bc2fa4fd20c4ad956",
+      "size": 151338,
+      "preview": "previews/neon.png"
+    }
+  ]
+}

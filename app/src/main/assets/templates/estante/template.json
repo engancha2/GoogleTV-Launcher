@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../../schema/template.schema.json",
+  "format": 1,
+  "id": "estante",
+  "name": { "en": "Shelf", "es": "Estante" },
+  "version": "1.0.0",
+  "author": "MappScreen",
+  "description": {
+    "en": "Big art of the focused app across the top, a dock and an icon grid below. Clean, dark and glossy.",
+    "es": "Arte grande de la app enfocada de lado a lado, un dock y una cuadrícula de iconos debajo. Limpio, oscuro y con brillo."
+  },
+  "preview": "preview.webp",
+  "style": {
+    "font": "sans-serif",
+    "displayFont": "sans-serif-medium",
+    "textColor": "#FFFFFF",
+    "secondaryTextColor": "#99EBEBF5",
+    "accentColor": "#0A84FF",
+    "textShadow": { "color": "#66000000", "x": 0, "y": 1, "radius": 4 },
+    "background": { "type": "gradient", "colors": ["#2C2C30", "#151517", "#0B0B0C"], "angle": 180 },
+    "glow": false,
+    "tile": {
+      "shape": "banner",
+      "width": 160,
+      "height": 96,
+      "cornerRadius": 14,
+      "spacing": 26,
+      "background": "auto",
+      "iconSize": 48,
+      "label": "focused",
+      "labelSize": 13,
+      "focus": { "scale": 1.16, "borderWidth": 0, "glow": false, "shine": true }
+    }
+  },
+  "layout": {
+    "padding": [64, 30, 64, 30],
+    "spacing": 22,
+    "sections": [
+      { "type": "hero", "height": 250, "art": true, "backdrop": true, "bleed": true, "hint": false, "nameSize": 38, "artRadius": 16 },
+      { "type": "apps", "source": "favorites", "display": "row", "showTitle": false },
+      { "type": "apps", "source": "others", "display": "grid", "columns": 5, "showTitle": false },
+      { "type": "buttons", "buttons": ["inputs", "templates", "launcher", "settings"], "align": "end" }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../../schema/template.schema.json",
+  "format": 1,
+  "id": "cine",
+  "name": { "en": "Cinema", "es": "Cine" },
+  "version": "1.0.0",
+  "author": "MappScreen",
+  "description": {
+    "en": "A big showcase of the focused app and rows by category: movies & TV, games, music…",
+    "es": "Un gran escaparate de la app enfocada y filas por categoría: cine y series, juegos, música…"
+  },
+  "style": {
+    "font": "sans-serif-condensed",
+    "displayFont": "sans-serif-condensed",
+    "textColor": "#FFFFFF",
+    "secondaryTextColor": "#A6FFFFFF",
+    "accentColor": "#E23744",
+    "background": { "type": "gradient", "colors": ["#1C0509", "#08070A", "#000000"], "angle": 160 },
+    "glow": { "enabled": true, "opacity": 0.3, "x": 0.85, "y": 0.1, "radius": 0.75 },
+    "tile": {
+      "shape": "banner",
+      "width": 168,
+      "height": 94,
+      "cornerRadius": 4,
+      "spacing": 12,
+      "background": "auto",
+      "label": "never",
+      "focus": { "scale": 1.1, "borderColor": "#FFFFFF", "borderWidth": 2, "glow": false }
+    }
+  },
+  "layout": {
+    "padding": [48, 22, 48, 24],
+    "spacing": 16,
+    "sections": [
+      { "type": "header", "clock": true, "date": false, "clockSize": 22, "buttons": ["inputs", "templates", "launcher", "settings"] },
+      { "type": "hero", "height": 150, "nameSize": 42, "hint": true, "art": true },
+      { "type": "apps", "source": "favorites", "display": "row", "title": { "en": "My list", "es": "Mi lista" }, "titleSize": 16 },
+      { "type": "apps", "source": "category:video", "display": "row", "titleSize": 16 },
+      { "type": "apps", "source": "category:games", "display": "row", "titleSize": 16 },
+      { "type": "apps", "source": "category:music", "display": "row", "titleSize": 16 },
+      { "type": "apps", "source": "all", "display": "row", "title": { "en": "All apps", "es": "Todas las apps" }, "titleSize": 16 }
+    ]
+  }
+}

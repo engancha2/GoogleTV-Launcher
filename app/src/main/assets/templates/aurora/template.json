@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../../schema/template.schema.json",
+  "format": 1,
+  "id": "aurora",
+  "name": "Aurora",
+  "version": "1.0.0",
+  "author": "MappScreen",
+  "description": {
+    "en": "Northern lights over the mountains, glass tiles and a big thin clock. Calm and airy.",
+    "es": "Aurora boreal sobre las montañas, tiles de cristal y un reloj grande y fino. Tranquilo y despejado."
+  },
+  "preview": "preview.webp",
+  "style": {
+    "font": "sans-serif-light",
+    "displayFont": "sans-serif-thin",
+    "textColor": "#F0FBFF",
+    "secondaryTextColor": "#B3DFF6FF",
+    "accentColor": "#5CFFC2",
+    "textShadow": { "color": "#80000814", "x": 0, "y": 1, "radius": 6 },
+    "background": { "type": "image", "image": "bg.webp", "color": "#02040C" },
+    "glow": { "enabled": true, "opacity": 0.2, "x": 0.5, "y": 0.45, "radius": 0.7 },
+    "tile": {
+      "shape": "banner",
+      "width": 160,
+      "height": 90,
+      "cornerRadius": 18,
+      "spacing": 22,
+      "background": "#24FFFFFF",
+      "iconSize": 44,
+      "label": "focused",
+      "labelSize": 13,
+      "border": { "color": "#40FFFFFF", "width": 1 },
+      "focus": { "scale": 1.1, "borderColor": "#E6FFFFFF", "borderWidth": 2, "glow": true }
+    }
+  },
+  "layout": {
+    "padding": [64, 30, 64, 27],
+    "spacing": 20,
+    "sections": [
+      { "type": "header", "clock": true, "date": true, "clockSize": 60, "buttons": ["inputs", "templates", "launcher", "settings"] },
+      { "type": "spacer", "height": 34 },
+      {
+        "type": "apps", "source": "favorites", "display": "row",
+        "title": { "en": "Favorites", "es": "Favoritas" }, "titleSize": 15,
+        "tile": { "width": 196, "height": 110, "cornerRadius": 22 }
+      },
+      { "type": "apps", "source": "others", "display": "row", "title": { "en": "All apps", "es": "Todas las apps" }, "titleSize": 15 }
+    ]
+  }
+}

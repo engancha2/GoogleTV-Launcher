@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f4f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<title>Control parental · TV Launcher</title>
+<style>
+:root {
+  --bg: #f3f4f8; --top: rgba(243,244,248,.86); --card: #ffffff; --field: #ffffff;
+  --text: #1c1f2e; --muted: #626879; --line: #e2e4ec; --soft: #eef0f5;
+  --accent: #4f55d3; --accent-ink: #ffffff; --accent-soft: #e9eafc;
+  --ok: #1d7f47; --ok-soft: #e2f4e9;
+  --warn: #9a5b00; --warn-soft: #fff0d4;
+  --bad: #c22f2a; --bad-soft: #fde6e4; --bad-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(22,25,45,.05), 0 6px 20px rgba(22,25,45,.05);
+  --r: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1117; --top: rgba(15,17,23,.86); --card: #181b24; --field: #11131a;
+    --text: #eceef5; --muted: #9ba1b4; --line: #2b2f3c; --soft: #222633;
+    --accent: #9197ff; --accent-ink: #11132a; --accent-soft: #262a4d;
+    --ok: #55cf8b; --ok-soft: #15301f;
+    --warn: #f1b54c; --warn-soft: #34280f;
+    --bad: #ff7b73; --bad-soft: #3b1b1a; --bad-ink: #2a0806;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.ic { display: inline-flex; width: 20px; height: 20px; flex: none; }
+.ic svg { width: 100%; height: 100%; }
+
+/* Header */
+.top {
+  position: sticky; top: 0; z-index: 20; background: var(--top);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top);
+}
+.top-in { max-width: 640px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; min-height: 60px; }
+.top-ic { width: 38px; height: 38px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+.top-txt { flex: 1; min-width: 0; }
+.top-name { font-weight: 700; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conn { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.conn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+.conn.off { color: var(--bad); font-weight: 600; }
+.conn.off .dot { background: transparent; border: 2px solid var(--bad); }
+.top-time { text-align: right; font-size: 12px; color: var(--muted); line-height: 1.2; flex: none; }
+.top-time b { display: block; font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.wrap { max-width: 640px; margin: 0 auto; padding: 14px 14px calc(40px + env(safe-area-inset-bottom)); }
+body.is-offline #mainScreen { opacity: .72; transition: opacity .3s; }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 16px; margin-bottom: 14px; }
+.card h2 { font-size: 19px; line-height: 1.25; display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.card h2 .ic { color: var(--accent); width: 22px; height: 22px; }
+.hint { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+.small { font-size: 13px; }
+.muted { color: var(--muted); }
+.divider { height: 1px; background: var(--line); margin: 16px -16px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+/* Buttons */
+.btn {
+  min-height: 44px; padding: 10px 16px; border-radius: 13px; border: 1px solid transparent;
+  background: var(--soft); color: var(--text); font-weight: 600; font-size: 15px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
+  transition: transform .08s, opacity .2s, background .2s;
+}
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn:disabled { opacity: .5; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.danger { background: var(--bad); color: var(--bad-ink); }
+.btn.danger-line { background: transparent; border-color: var(--bad); color: var(--bad); }
+.btn.ghost { background: transparent; border-color: var(--line); }
+.btn.block { display: flex; width: 100%; }
+.btn.big { min-height: 54px; font-size: 17px; border-radius: 15px; }
+.btn.small { min-height: 44px; padding: 8px 12px; font-size: 14px; }
+.btn .ic { width: 19px; height: 19px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-row > .btn { flex: 1 1 auto; }
+.link { background: none; border: 0; color: var(--accent); font-weight: 600; min-height: 44px; padding: 0 4px; }
+.busy { cursor: progress; }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--field); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 6px;
+}
+.chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.chip .count { font-size: 12px; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); text-align: center; }
+.chip.on .count { background: var(--accent); color: var(--accent-ink); }
+
+/* Pills / badges */
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; padding: 4px 10px 4px 8px; border-radius: 14px; margin-top: 6px; }
+.pill .ic { width: 16px; height: 16px; }
+.pill.ok { color: var(--ok); background: var(--ok-soft); }
+.pill.warn { color: var(--warn); background: var(--warn-soft); }
+.pill.bad { color: var(--bad); background: var(--bad-soft); }
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); vertical-align: middle; white-space: nowrap; }
+.badge .ic { width: 13px; height: 13px; }
+
+/* Banners */
+.banner { display: flex; gap: 12px; border-radius: var(--r); padding: 16px; margin-bottom: 14px; border: 1.5px solid; }
+.banner > .ic { width: 26px; height: 26px; margin-top: 1px; }
+.banner.warn { background: var(--warn-soft); border-color: var(--warn); color: var(--text); }
+.banner.warn > .ic { color: var(--warn); }
+.banner.off { background: var(--soft); border-color: var(--line); }
+.banner.off > .ic { color: var(--muted); }
+.banner-b { flex: 1; min-width: 0; }
+.banner-b strong { display: block; font-size: 16px; margin-bottom: 4px; }
+.banner-b p { font-size: 14px; margin-bottom: 6px; }
+.banner-b .btn { margin-top: 6px; }
+.path { font-weight: 600; }
+
+/* Status */
+.st { display: flex; align-items: center; gap: 14px; }
+.st-ic { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; flex: none; }
+.st-ic .ic { width: 28px; height: 28px; }
+.st-ok .st-ic { background: var(--ok-soft); color: var(--ok); }
+.st-bad .st-ic { background: var(--bad-soft); color: var(--bad); }
+.st-pause .st-ic { background: var(--warn-soft); color: var(--warn); }
+.st-off .st-ic { background: var(--soft); color: var(--muted); }
+.st-head { font-size: 20px; font-weight: 700; line-height: 1.25; }
+.st-sub { color: var(--muted); font-size: 15px; margin-top: 2px; }
+.watch { display: flex; gap: 12px; align-items: flex-start; }
+.watch-main { flex: 1; min-width: 0; }
+.watch-name { font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
+.watch .btn { margin-top: 10px; }
+
+/* App icon */
+.appic { position: relative; width: 46px; height: 46px; border-radius: 13px; overflow: hidden; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 20px; }
+.appic.big { width: 56px; height: 56px; border-radius: 16px; font-size: 24px; }
+.appic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--card); opacity: 0; }
+.appic.loaded img { opacity: 1; }
+
+/* Apps */
+.search { position: relative; margin-bottom: 10px; }
+.search .ic { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+input[type=search], input[type=text], input[type=number], input[type=time], select {
+  min-height: 46px; font-size: 16px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--field);
+  padding: 8px 12px; width: 100%;
+}
+input:focus, select:focus { border-color: var(--accent); outline: none; }
+.search input { padding-left: 42px; }
+.filters { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; margin: 0 -2px; scrollbar-width: none; }
+.filters::-webkit-scrollbar { display: none; }
+.filters .chip { flex: none; }
+.app { padding: 16px 0; border-top: 1px solid var(--line); }
+.app:first-child { border-top: 0; padding-top: 6px; }
+.app-top { display: flex; gap: 12px; align-items: flex-start; }
+.app-main { flex: 1; min-width: 0; }
+.app-name { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.app-label { overflow-wrap: anywhere; }
+.app-use { font-size: 14px; color: var(--muted); }
+.app.is-new { background: linear-gradient(var(--accent-soft), transparent 70%); margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.newhint { font-size: 14px; color: var(--accent); font-weight: 600; margin-top: 10px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+.seg-b {
+  min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--field);
+  display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 14px; font-weight: 600; padding: 4px 6px; color: var(--muted);
+}
+.seg-b .ic { width: 17px; height: 17px; }
+.seg-b.on { border-width: 2px; color: var(--text); }
+.seg-b.m-allowed.on { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.seg-b.m-limit.on { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.seg-b.m-blocked.on { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.seg-b.open { border-style: dashed; border-color: var(--warn); }
+.picker { margin-top: 10px; padding: 12px; border-radius: 14px; background: var(--soft); }
+.picker-t { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.picker .chip { background: var(--card); }
+.picker .chip.on { background: var(--accent-soft); }
+.custom-row { display: flex; gap: 8px; margin-top: 10px; }
+.custom-row input { flex: 1; }
+.app-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.empty { color: var(--muted); text-align: center; padding: 18px 0 6px; }
+
+/* Schedule */
+.day { padding: 12px 0; border-top: 1px solid var(--line); }
+.day:first-child { border-top: 0; }
+.day-top { display: flex; align-items: center; gap: 10px; }
+.day-name { flex: 1; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.day-top select { width: auto; min-width: 9.5em; }
+.day.err { background: var(--bad-soft); margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.day-times { display: flex; gap: 10px; margin-top: 8px; }
+.day-times label { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.day-times input { flex: 1; min-width: 0; color: var(--text); }
+.day-note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.day-note.warnc { color: var(--warn); font-weight: 600; }
+select {
+  -webkit-appearance: none; appearance: none; padding-right: 34px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 52%, calc(100% - 12px) 52%; background-size: 6px 6px; background-repeat: no-repeat;
+}
+#copyBtn { margin-top: 10px; }
+.savebar { margin-top: 12px; }
+.savebar.dirty {
+  position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5;
+  background: var(--card); border: 1.5px solid var(--warn); border-radius: 16px; padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.14);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.savebar-t { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--warn); font-size: 14px; }
+.savebar-t .ic { width: 18px; height: 18px; }
+.savebar .btn-row { flex: 1; }
+
+/* Options */
+.opt { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; background: none; border: 0; padding: 12px 0; min-height: 56px; border-top: 1px solid var(--line); }
+.opt.first { border-top: 0; }
+.opt-txt { flex: 1; min-width: 0; }
+.opt-title { display: block; font-weight: 600; }
+.opt-hint { display: block; font-size: 13px; color: var(--muted); }
+.sw-wrap { display: flex; align-items: center; gap: 8px; flex: none; }
+.sw-txt { font-size: 13px; font-weight: 700; color: var(--muted); min-width: 1.6em; text-align: right; }
+.switch { width: 50px; height: 30px; border-radius: 15px; background: var(--line); position: relative; transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.opt[aria-checked="true"] .switch { background: var(--accent); }
+.opt[aria-checked="true"] .switch::after { transform: translateX(20px); }
+.opt[aria-checked="true"] .sw-txt { color: var(--accent); }
+.subopt { padding: 0 0 12px; }
+.subopt .pill { margin: 0 0 8px; }
+
+/* Devices */
+.dev { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.dev:first-child { border-top: 0; }
+.dev-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--soft); display: grid; place-items: center; color: var(--muted); flex: none; }
+.dev-main { flex: 1; min-width: 0; }
+.dev-name { font-weight: 600; overflow-wrap: anywhere; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dev-seen { font-size: 13px; color: var(--muted); }
+.pairnew { margin-top: 12px; padding: 16px; border-radius: 16px; background: var(--soft); text-align: center; }
+.pairnew p { font-size: 15px; }
+.qr { display: block; width: 220px; height: 220px; max-width: 100%; margin: 12px auto; background: #fff; border-radius: 12px; padding: 8px; }
+.code { font-size: 30px; font-weight: 800; letter-spacing: .12em; font-variant-numeric: tabular-nums; margin: 4px 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.url { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; margin-bottom: 8px; }
+.countdown { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+.countdown .ic { width: 16px; height: 16px; }
+.pairnew .pill { margin: 0 0 12px; }
+
+.tip { display: flex; gap: 10px; font-size: 14px; color: var(--muted); padding: 4px 6px 0; }
+.tip .ic { color: var(--accent); margin-top: 1px; }
+
+/* Screens */
+.center-screen { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 20px; }
+.load-title { font-size: 20px; }
+.spinner { width: 38px; height: 38px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pair-card { margin-top: 8px; padding: 24px 18px; }
+.pair-hero { width: 72px; height: 72px; border-radius: 22px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 16px; }
+.pair-hero .ic { width: 38px; height: 38px; }
+.pair-card h1 { font-size: 23px; line-height: 1.25; margin-bottom: 10px; }
+.pair-card > p { margin-bottom: 14px; }
+.pair-form label { display: block; font-weight: 600; margin: 18px 0 8px; font-size: 15px; }
+.pair-row { display: flex; gap: 8px; }
+.pair-row input { flex: 1; min-width: 0; font-size: 20px; letter-spacing: .14em; text-transform: uppercase; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.msg { border-radius: 12px; padding: 12px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 6px; }
+.msg.err { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+.msg .ic { margin-top: 1px; }
+.pair-card .hint { margin-top: 16px; }
+
+/* Toast + modal */
+.toast {
+  position: fixed; left: 50%; top: calc(70px + env(safe-area-inset-top)); transform: translate(-50%, -16px);
+  max-width: min(92vw, 520px); background: #1f2230; color: #fff; padding: 12px 16px; border-radius: 14px;
+  display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; z-index: 50;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: transform .25s ease, opacity .25s; opacity: 0; pointer-events: none;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+.toast .ic { color: #7ee2a6; }
+.toast.err { background: #8f1f1b; }
+.toast.err .ic { color: #ffd0cc; }
+@media (prefers-color-scheme: dark) { .toast { background: #2c3040; } }
+.modal-back { position: fixed; inset: 0; background: rgba(10,12,20,.5); z-index: 60; display: flex; align-items: flex-end; justify-content: center; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.modal { background: var(--card); border-radius: 22px; padding: 20px; width: 100%; max-width: 440px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.modal h2 { font-size: 19px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.modal p { color: var(--muted); margin-bottom: 18px; }
+.modal .btn-row > .btn { flex: 1 1 40%; }
+@media (min-width: 560px) { .modal-back { align-items: center; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: 2s !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <span class="top-ic" data-ic="tv"></span>
+    <div class="top-txt">
+      <div class="top-name" id="tvName"></div>
+      <div class="conn" id="conn" hidden><span class="dot"></span><span id="connTxt"></span></div>
+    </div>
+    <div class="top-time" id="tvTime" hidden></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="loadScreen" class="center-screen">
+    <div class="spinner" id="loadSpin" aria-hidden="true"></div>
+    <h1 class="load-title" id="loadTitle" data-t="connecting"></h1>
+    <p class="muted" id="loadMsg" hidden></p>
+    <button class="btn primary" id="retryBtn" type="button" hidden data-t="retry"></button>
+  </section>
+
+  <section id="pairScreen" hidden>
+    <div class="card pair-card">
+      <div class="pair-hero" data-ic="qr"></div>
+      <h1 data-t="pairTitle"></h1>
+      <p data-t="pairScan"></p>
+      <div class="msg err" id="pairMsg" role="alert" hidden></div>
+      <form id="pairForm" class="pair-form" novalidate>
+        <label for="pairCode" data-t="pairManual"></label>
+        <div class="pair-row">
+          <input id="pairCode" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="14" data-tp="pairCodePh">
+          <button class="btn primary" id="pairBtn" type="submit" data-t="pairBtn"></button>
+        </div>
+      </form>
+      <p class="hint small" data-t="pairOther"></p>
+    </div>
+  </section>
+
+  <section id="mainScreen" hidden>
+    <div id="banners"></div>
+    <div class="card" id="statusCard"></div>
+    <div class="card" id="quickCard"></div>
+    <div class="card" id="appsCard">
+      <h2 data-ic="grid"><span data-t="appsTitle"></span></h2>
+      <p class="hint" data-t="appsHint"></p>
+      <div class="search" data-ic="search"><input id="appsSearch" type="search" autocomplete="off" data-tp="search" data-ta="search"></div>
+      <div class="filters" id="appsFilters"></div>
+      <div id="appsList"></div>
+    </div>
+    <div class="card" id="schedCard">
+      <h2 data-ic="calendar"><span data-t="schedTitle"></span></h2>
+      <p class="hint" data-t="schedHint"></p>
+      <div id="schedList"></div>
+      <button class="btn ghost block" id="copyBtn" type="button" data-ic="copy"><span data-t="copyWeekdays"></span></button>
+      <div class="savebar" id="schedBar"></div>
+    </div>
+    <div class="card" id="optsCard"></div>
+    <div class="card" id="devCard"></div>
+    <p class="tip" id="tip" data-ic="info"><span data-t="tip"></span></p>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ------------------------------------------------------------------ i18n */
+var DICT = {
+  es: {
+    title: 'Control parental · TV Launcher',
+    appName: 'TV Launcher',
+    connecting: 'Conectando con la tele…',
+    noTv: 'No llego a la tele',
+    noNet: '¿Estás conectado al wifi de casa? La tele tiene que estar encendida.',
+    retry: 'Reintentar',
+    online: 'Conectado',
+    offline: 'Sin conexión con la tele',
+    onTv: 'en la tele',
+
+    pairTitle: 'Vincula este móvil con la tele',
+    pairScan: 'Escanea el QR que aparece en la tele (Opciones del launcher → Control parental).',
+    pairManual: '¿No puedes escanearlo? Escribe el código de 8 caracteres:',
+    pairCodePh: 'ABCD-EFGH',
+    pairBtn: 'Vincular',
+    pairOther: 'Si ya hay otro móvil vinculado, añade este desde ese móvil: Móviles vinculados → Vincular otro móvil.',
+    pairErrLen: 'El código tiene 8 caracteres.',
+    pairErrChars: 'Ese código no es válido: solo lleva letras y números del 2 al 9.',
+    pairBad: 'El código no es correcto o ha caducado. Revisa el que aparece en la pantalla y vuelve a probar.',
+    pairMany: 'Demasiados intentos fallidos. Saca un código nuevo (en la tele, vuelve a entrar en Control parental) y prueba otra vez.',
+    pairNet: 'No llego a la tele. ¿Estás conectado al wifi de casa?',
+    pairErr: 'No se ha podido vincular ({e}). Inténtalo otra vez.',
+    paired: 'Móvil vinculado. ¡Listo!',
+    sessionEnded: 'Este móvil ya no está vinculado con la tele. Vuelve a vincularlo para seguir.',
+    removedSelf: 'Has desvinculado este móvil.',
+    deviceName: 'Ordenador',
+
+    offTitle: 'El control parental está desactivado',
+    offText: 'Ahora mismo la tele no bloquea nada.',
+    turnOn: 'Activar el control',
+    guardTitle: 'El vigilante de la tele está apagado',
+    guardText: 'Las apps que se abran fuera del launcher (desde el inicio original, la búsqueda por voz o una recomendación) no se controlan.',
+    guardHow: 'Para encenderlo, en la tele ve a Ajustes → Accesibilidad → «TV Launcher · Botón Home y control parental» y actívalo.',
+    guardTip: 'Si la tele no te deja entrar en Ajustes, ábrelos un rato desde aquí:',
+
+    stOff: 'Control parental desactivado',
+    stOffSub: 'Se puede ver todo.',
+    stPause: 'Control en pausa',
+    stPauseSub: 'Se puede ver todo {until}.',
+    stOkUntil: 'Se puede ver hasta {at}',
+    stOkAll: 'Se puede ver la tele',
+    stOkAllSub: 'Hoy no hay límite de horario.',
+    stLocked: 'Todo bloqueado',
+    stLockedSub: 'Lo has bloqueado desde aquí. Quítalo con «Desbloquear todo».',
+    stSched: 'Fuera de horario',
+    stBack: 'Vuelve {when} a {at}.',
+    stBlocked: 'Ahora no se puede ver',
+    whenToday: 'hoy',
+    whenTomorrow: 'mañana',
+    whenDay: 'el {d}',
+    nowOnTv: 'Ahora en la tele',
+    nothingOn: 'Nada: la tele está en el inicio o apagada.',
+    sinceAt: 'desde {at}',
+    blockThis: 'Bloquear esta app',
+
+    quickTitle: 'Acciones rápidas',
+    lockAll: 'Bloquear todo ya',
+    lockAllHint: 'Bloquea todas las apps hasta que lo quites desde aquí.',
+    unlockAll: 'Desbloquear todo',
+    unlockAllHint: 'Ahora mismo está todo bloqueado.',
+    pauseTitle: 'Pausar el control',
+    pauseHint: 'Para ver la tele los mayores sin límites. Se reanuda solo.',
+    p30: '30 min',
+    p60: '1 h',
+    p120: '2 h',
+    pMorning: 'Hasta mañana (6:00)',
+    pSix: 'Hasta las 6:00',
+    pausedUntil: 'En pausa {until}',
+    resume: 'Reanudar el control',
+
+    appsTitle: 'Apps',
+    appsHint: 'Elige qué apps se pueden usar y cuánto tiempo al día.',
+    search: 'Buscar app',
+    fAll: 'Todas',
+    fBlocked: 'Bloqueadas',
+    fLimit: 'Con límite',
+    fNew: 'Nuevas',
+    noApps: 'No hay apps que coincidan.',
+    noAppsAtAll: 'Todavía no hay apps.',
+    mAllowed: 'Permitida',
+    mLimit: 'Límite',
+    mBlocked: 'Bloqueada',
+    modeOf: 'Modo de {app}',
+    badgeNew: 'Nueva',
+    newHint: 'App nueva: elige si se puede usar.',
+    usedToday: 'Hoy: {n} min',
+    usedOf: 'Hoy: {u} de {l} min',
+    bonusTxt: '(+{b} extra)',
+    left: 'Quedan {n} min hoy',
+    canUse: 'Se puede usar',
+    unlockedUntil: 'Desbloqueada {until}',
+    r_locked_now: 'Bloqueada: has bloqueado todo',
+    r_settings: 'Bloqueada: está protegida',
+    r_blocked: 'Bloqueada por ti',
+    r_new_app: 'Bloqueada hasta que la revises',
+    r_schedule: 'Bloqueada: fuera de horario',
+    r_time_up: 'Se acabó el tiempo de hoy',
+    r_other: 'Bloqueada ahora',
+    limitPick: 'Minutos al día:',
+    nMin: '{n} min',
+    custom: 'Otro…',
+    customN: 'Otro ({n} min)',
+    customAria: 'Minutos al día (de 5 a 600)',
+    ok: 'Guardar',
+    cancel: 'Cancelar',
+    limitRange: 'Pon entre 5 y 600 minutos.',
+    bonus15: '+15 min hoy',
+    unlock1h: 'Desbloquear 1 h',
+    unlockOff: 'Quitar desbloqueo',
+
+    tAllowed: '{app}: permitida',
+    tLimit: '{app}: {n} min al día',
+    tBlocked: '{app}: bloqueada',
+    tBonus: '+15 min hoy para {app}',
+    tUnlock: '{app}: desbloqueada 1 h',
+    tUnlockOff: '{app}: desbloqueo quitado',
+    tLocked: 'Todo bloqueado',
+    tUnlocked: 'Todo desbloqueado',
+    tPaused: 'Control en pausa',
+    tResumed: 'Control reanudado',
+    tSaved: 'Guardado',
+    tSchedSaved: 'Horario guardado',
+    tEnabled: 'Control parental activado',
+    tDisabled: 'Control parental desactivado',
+    tSetOpen: 'Ajustes y Play Store abiertos 15 min',
+    tSetClosed: 'Ajustes y Play Store protegidos otra vez',
+    tRemoved: 'Móvil quitado',
+    tNewDevice: 'Nuevo móvil vinculado: {name}',
+    errNet: 'No llego a la tele. ¿Estás en el wifi de casa?',
+    errGeneric: 'No se ha podido hacer ({e}). Inténtalo otra vez.',
+
+    schedTitle: 'Horario',
+    schedHint: 'Fuera de horario se bloquean todas las apps (el inicio del launcher sigue funcionando).',
+    days: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+    daysLc: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'],
+    dAll: 'Sin límite',
+    dWindow: 'Horario',
+    dNone: 'Nada',
+    dayMode: 'Horario del {d}',
+    from: 'De',
+    to: 'a',
+    fromAria: '{d}: desde',
+    toAria: '{d}: hasta',
+    nextDay: 'Termina al día siguiente, a {at}.',
+    sameTimes: 'Pon horas distintas.',
+    allDay: 'Se puede ver todo el día.',
+    nothingDay: 'Ese día no se puede ver nada.',
+    today: 'hoy',
+    copyWeekdays: 'Copiar el lunes a todos los días laborables',
+    copied: 'Copiado de martes a viernes. Falta guardar.',
+    unsaved: 'Cambios sin guardar',
+    discard: 'Descartar',
+    saveSched: 'Guardar horario',
+    errTimes: 'Revisa las horas del {d}.',
+    errSame: 'El {d}: la hora de inicio y la de fin no pueden ser iguales.',
+
+    optsTitle: 'Opciones',
+    optProtect: 'Proteger Ajustes y Play Store',
+    optProtectHint: 'Así no pueden quitar la vigilancia ni desinstalar el launcher.',
+    optNew: 'Bloquear apps nuevas hasta que las revise',
+    optNewHint: 'Si instalan una app, no se abrirá hasta que le des permiso aquí.',
+    on: 'Sí',
+    off: 'No',
+    openSettings: 'Abrir Ajustes y Play Store 15 min',
+    openSettingsHint: 'Por si necesitas cambiar el wifi, instalar una app u otra cosa en la tele.',
+    settingsOpen: 'Ajustes y Play Store abiertos {until}',
+    closeSettings: 'Volver a protegerlos',
+    disable: 'Desactivar el control parental',
+    disableQ: '¿Desactivar el control parental?',
+    disableText: 'La tele dejará de bloquear apps y horarios hasta que lo vuelvas a activar desde aquí.',
+    disableOk: 'Desactivar',
+    enable: 'Activar el control parental',
+
+    devTitle: 'Móviles vinculados',
+    devHint: 'Solo estos móviles pueden cambiar el control parental.',
+    thisPhone: 'este móvil',
+    seenNow: 'Activo ahora',
+    seenAgo: 'Visto {ago}',
+    agoMin: 'hace {n} min',
+    agoH: 'hace {n} h',
+    agoD: 'hace {n} días',
+    ago1d: 'ayer',
+    remove: 'Quitar',
+    removeAria: 'Quitar {name}',
+    removeQ: '¿Quitar «{name}»?',
+    removeText: 'Ese móvil ya no podrá controlar la tele.',
+    removeSelfQ: '¿Quitar este móvil?',
+    removeSelfText: 'Este móvil dejará de controlar la tele. Para volver, tendrás que vincularlo otra vez.',
+    pairNew: 'Vincular otro móvil',
+    pairNewHint: 'Escanea este QR con la cámara del otro móvil (conectado al wifi de casa):',
+    pairNewCode: 'O escribe este código en el otro móvil:',
+    pairNewUrl: 'Dirección:',
+    qrAlt: 'Código QR para vincular otro móvil',
+    expiresIn: 'Caduca en {t}',
+    expired: 'El código ha caducado.',
+    newCode: 'Sacar otro código',
+    close: 'Cerrar',
+
+    tip: 'La tele bloquea apps enteras: no ve qué vídeos hay dentro. Para filtrar lo que ven dentro de YouTube, usa YouTube Kids o una cuenta de Google supervisada.'
+  },
+  en: {
+    title: 'Parental controls · TV Launcher',
+    appName: 'TV Launcher',
+    connecting: 'Connecting to the TV…',
+    noTv: "Can't reach the TV",
+    noNet: 'Are you on your home Wi-Fi? The TV needs to be on.',
+    retry: 'Try again',
+    online: 'Connected',
+    offline: 'No connection to the TV',
+    onTv: 'on the TV',
+
+    pairTitle: 'Link this phone to the TV',
+    pairScan: 'Scan the QR code shown on the TV (Launcher options → Parental controls).',
+    pairManual: "Can't scan it? Type the 8-character code:",
+    pairCodePh: 'ABCD-EFGH',
+    pairBtn: 'Link',
+    pairOther: 'If another phone is already linked, add this one from that phone: Linked phones → Link another phone.',
+    pairErrLen: 'The code has 8 characters.',
+    pairErrChars: "That code isn't valid: it only has letters and the digits 2 to 9.",
+    pairBad: "The code is wrong or has expired. Check the one on the screen and try again.",
+    pairMany: 'Too many failed attempts. Get a new code (on the TV, open Parental controls again) and try again.',
+    pairNet: "Can't reach the TV. Are you on your home Wi-Fi?",
+    pairErr: "Couldn't link ({e}). Please try again.",
+    paired: 'Phone linked. All set!',
+    sessionEnded: 'This phone is no longer linked to the TV. Link it again to continue.',
+    removedSelf: 'You unlinked this phone.',
+    deviceName: 'Computer',
+
+    offTitle: 'Parental controls are off',
+    offText: "Right now the TV doesn't block anything.",
+    turnOn: 'Turn on',
+    guardTitle: "The TV's watchdog is off",
+    guardText: 'Apps opened outside the launcher (from the original home screen, voice search or a recommendation) are not controlled.',
+    guardHow: 'To turn it on, on the TV go to Settings → Accessibility → “TV Launcher · Botón Home y control parental” and enable it.',
+    guardTip: "If the TV won't let you into Settings, open them for a while from here:",
+
+    stOff: 'Parental controls off',
+    stOffSub: 'Everything can be watched.',
+    stPause: 'Controls paused',
+    stPauseSub: 'Everything can be watched {until}.',
+    stOkUntil: 'TV allowed until {at}',
+    stOkAll: 'TV allowed',
+    stOkAllSub: 'No time window today.',
+    stLocked: 'Everything locked',
+    stLockedSub: 'You locked it from here. Undo it with “Unlock all”.',
+    stSched: 'Outside allowed hours',
+    stBack: 'Back {when} at {at}.',
+    stBlocked: 'TV not allowed right now',
+    whenToday: 'today',
+    whenTomorrow: 'tomorrow',
+    whenDay: 'on {d}',
+    nowOnTv: 'On the TV now',
+    nothingOn: 'Nothing: the TV is on the home screen or off.',
+    sinceAt: 'since {at}',
+    blockThis: 'Block this app',
+
+    quickTitle: 'Quick actions',
+    lockAll: 'Lock everything now',
+    lockAllHint: 'Blocks every app until you undo it from here.',
+    unlockAll: 'Unlock all',
+    unlockAllHint: 'Everything is locked right now.',
+    pauseTitle: 'Pause controls',
+    pauseHint: 'For grown-ups to watch without limits. Resumes on its own.',
+    p30: '30 min',
+    p60: '1 h',
+    p120: '2 h',
+    pMorning: 'Until tomorrow (6:00)',
+    pSix: 'Until 6:00',
+    pausedUntil: 'Paused {until}',
+    resume: 'Resume controls',
+
+    appsTitle: 'Apps',
+    appsHint: 'Choose which apps can be used and for how long each day.',
+    search: 'Search apps',
+    fAll: 'All',
+    fBlocked: 'Blocked',
+    fLimit: 'Limited',
+    fNew: 'New',
+    noApps: 'No matching apps.',
+    noAppsAtAll: 'No apps yet.',
+    mAllowed: 'Allowed',
+    mLimit: 'Limit',
+    mBlocked: 'Blocked',
+    modeOf: 'Mode for {app}',
+    badgeNew: 'New',
+    newHint: 'New app: choose whether it can be used.',
+    usedToday: 'Today: {n} min',
+    usedOf: 'Today: {u} of {l} min',
+    bonusTxt: '(+{b} extra)',
+    left: '{n} min left today',
+    canUse: 'Can be used',
+    unlockedUntil: 'Unlocked {until}',
+    r_locked_now: 'Blocked: you locked everything',
+    r_settings: 'Blocked: protected',
+    r_blocked: 'Blocked by you',
+    r_new_app: 'Blocked until you review it',
+    r_schedule: 'Blocked: outside allowed hours',
+    r_time_up: "Today's time is up",
+    r_other: 'Blocked right now',
+    limitPick: 'Minutes per day:',
+    nMin: '{n} min',
+    custom: 'Other…',
+    customN: 'Other ({n} min)',
+    customAria: 'Minutes per day (5 to 600)',
+    ok: 'Save',
+    cancel: 'Cancel',
+    limitRange: 'Enter between 5 and 600 minutes.',
+    bonus15: '+15 min today',
+    unlock1h: 'Unlock 1 h',
+    unlockOff: 'Remove unlock',
+
+    tAllowed: '{app}: allowed',
+    tLimit: '{app}: {n} min a day',
+    tBlocked: '{app}: blocked',
+    tBonus: '+15 min today for {app}',
+    tUnlock: '{app}: unlocked for 1 h',
+    tUnlockOff: '{app}: unlock removed',
+    tLocked: 'Everything locked',
+    tUnlocked: 'Everything unlocked',
+    tPaused: 'Controls paused',
+    tResumed: 'Controls resumed',
+    tSaved: 'Saved',
+    tSchedSaved: 'Schedule saved',
+    tEnabled: 'Parental controls on',
+    tDisabled: 'Parental controls off',
+    tSetOpen: 'Settings and Play Store open for 15 min',
+    tSetClosed: 'Settings and Play Store protected again',
+    tRemoved: 'Phone removed',
+    tNewDevice: 'New phone linked: {name}',
+    errNet: "Can't reach the TV. Are you on your home Wi-Fi?",
+    errGeneric: "That didn't work ({e}). Please try again.",
+
+    schedTitle: 'Schedule',
+    schedHint: 'Outside allowed hours every app is blocked (the launcher home still works).',
+    days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    daysLc: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    dAll: 'No limit',
+    dWindow: 'Hours',
+    dNone: 'Nothing',
+    dayMode: 'Schedule for {d}',
+    from: 'From',
+    to: 'to',
+    fromAria: '{d}: from',
+    toAria: '{d}: to',
+    nextDay: 'Ends the next day, at {at}.',
+    sameTimes: 'Use different times.',
+    allDay: 'TV allowed all day.',
+    nothingDay: 'No TV that day.',
+    today: 'today',
+    copyWeekdays: 'Copy Monday to all weekdays',
+    copied: 'Copied to Tuesday–Friday. Remember to save.',
+    unsaved: 'Unsaved changes',
+    discard: 'Discard',
+    saveSched: 'Save schedule',
+    errTimes: 'Check the times for {d}.',
+    errSame: '{d}: start and end times cannot be the same.',
+
+    optsTitle: 'Options',
+    optProtect: 'Protect Settings and Play Store',
+    optProtectHint: "So they can't turn off the watchdog or uninstall the launcher.",
+    optNew: 'Block new apps until I review them',
+    optNewHint: "If someone installs an app, it won't open until you allow it here.",
+    on: 'On',
+    off: 'Off',
+    openSettings: 'Open Settings and Play Store for 15 min',
+    openSettingsHint: 'In case you need to change the Wi-Fi, install an app or something else on the TV.',
+    settingsOpen: 'Settings and Play Store open {until}',
+    closeSettings: 'Protect them again',
+    disable: 'Turn off parental controls',
+    disableQ: 'Turn off parental controls?',
+    disableText: 'The TV will stop blocking apps and hours until you turn it back on from here.',
+    disableOk: 'Turn off',
+    enable: 'Turn on parental controls',
+
+    devTitle: 'Linked phones',
+    devHint: 'Only these phones can change the parental controls.',
+    thisPhone: 'this phone',
+    seenNow: 'Active now',
+    seenAgo: 'Seen {ago}',
+    agoMin: '{n} min ago',
+    agoH: '{n} h ago',
+    agoD: '{n} days ago',
+    ago1d: 'yesterday',
+    remove: 'Remove',
+    removeAria: 'Remove {name}',
+    removeQ: 'Remove “{name}”?',
+    removeText: 'That phone will no longer be able to control the TV.',
+    removeSelfQ: 'Remove this phone?',
+    removeSelfText: "This phone will stop controlling the TV. To come back you'll need to link it again.",
+    pairNew: 'Link another phone',
+    pairNewHint: "Scan this QR code with the other phone's camera (on your home Wi-Fi):",
+    pairNewCode: 'Or type this code on the other phone:',
+    pairNewUrl: 'Address:',
+    qrAlt: 'QR code to link another phone',
+    expiresIn: 'Expires in {t}',
+    expired: 'The code has expired.',
+    newCode: 'Get another code',
+    close: 'Close',
+
+    tip: "The TV blocks whole apps: it can't see which videos are inside them. To filter what kids watch inside YouTube, use YouTube Kids or a supervised Google account."
+  }
+};
+var LANG = String(navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+var D = DICT[LANG];
+function t(k, v) {
+  var s = D[k];
+  if (s == null) s = DICT.es[k];
+  if (s == null) s = k;
+  if (v) s = String(s).replace(/\{(\w+)\}/g, function (m, n) { return v[n] != null ? String(v[n]) : m; });
+  return s;
+}
+
+/* ------------------------------------------------------------------ DOM helpers */
+function $(id) { return document.getElementById(id); }
+function addKids(el, kids) {
+  for (var i = 0; i < kids.length; i++) {
+    var c = kids[i];
+    if (c == null || c === false) continue;
+    if (Array.isArray(c)) addKids(el, c);
+    else el.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+}
+// Builds elements. Text always goes through textContent / text nodes; never innerHTML with data.
+function h(tag, props) {
+  var el = document.createElement(tag);
+  if (props) {
+    for (var k in props) {
+      var v = props[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else if (k === 'value' || k === 'disabled' || k === 'selected') el[k] = v;
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+  }
+  addKids(el, Array.prototype.slice.call(arguments, 2));
+  return el;
+}
+function setKids(el, kids) { el.textContent = ''; addKids(el, [kids]); }
+
+var SVG0 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+var ICONS = { // static markup only
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  unlock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  alert: '<path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.8z"/>',
+  power: '<path d="M12 3v9"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+};
+function ic(name) {
+  var s = document.createElement('span');
+  s.className = 'ic';
+  s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = SVG0 + (ICONS[name] || '') + '</svg>';
+  return s;
+}
+function btn(cls, icon, label, onclick, extra) {
+  var p = { type: 'button', class: 'btn ' + cls, onclick: onclick };
+  if (extra) for (var k in extra) p[k] = extra[k];
+  return h('button', p, icon ? ic(icon) : null, h('span', { text: label }));
+}
+function hashHue(s) { var x = 0; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return Math.abs(x) % 360; }
+function appIcon(pkg, label, big) {
+  var w = h('span', { class: 'appic' + (big ? ' big' : ''), 'aria-hidden': 'true' });
+  w.style.background = 'hsl(' + hashHue(String(pkg)) + ',42%,52%)';
+  var first = Array.from(String(label || pkg || '?').trim())[0] || '?';
+  w.appendChild(h('span', { text: first.toUpperCase() }));
+  var img = h('img', { alt: '', loading: 'lazy', decoding: 'async', src: '/api/icon?package=' + encodeURIComponent(pkg) });
+  img.addEventListener('load', function () { w.classList.add('loaded'); });
+  img.addEventListener('error', function () { img.remove(); });
+  w.appendChild(img);
+  return w;
+}
+function isField(el) { return !!el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA'); }
+
+/* ------------------------------------------------------------------ state */
+var state = null;          // last state from the TV
+var skew = 0;              // tv.now - Date.now()
+var screen = 'loading';    // loading | offline | pair | main
+var online = true;
+var seq = 0, appliedSeq = 0, inflight = 0;
+var pollTimer = 0, retryTimer = 0;
+var pendingCode = '';      // code from #pair= kept for a retry after a network error
+var sigs = {};             // last rendered signature per section
+var rowCache = new Map();  // package -> { sig, el }
+var ui = {                 // UI state that must survive re-renders
+  filter: 'all', query: '', picker: null, customOpen: {}, customVal: {},
+  schedDraft: null, schedDirty: false, schedErr: null,
+  pairNew: null, knownDevices: null
+};
+
+/* ------------------------------------------------------------------ time helpers */
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function mod(a, b) { return ((a % b) + b) % b; }
+function hhmm(min) { return pad(Math.floor(min / 60)) + ':' + pad(min % 60); }
+function tvNow() { return Date.now() + skew; }
+// Local time *on the TV* for an epoch ms, derived from tv.now/day/minute (no timezone guessing).
+function tvLocal(ms) {
+  var tv = state && state.tv;
+  if (!tv || typeof tv.now !== 'number' || typeof tv.minute !== 'number') {
+    var d = new Date(ms), dd = new Date(Date.now());
+    var off = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(dd.getFullYear(), dd.getMonth(), dd.getDate())) / 86400000);
+    return { dayOffset: off, minute: d.getHours() * 60 + d.getMinutes(), day: mod(d.getDay() + 6, 7) + 1 };
+  }
+  var total = tv.minute + Math.floor((mod(tv.now, 60000) + (ms - tv.now)) / 60000);
+  var o = Math.floor(total / 1440);
+  return { dayOffset: o, minute: mod(total, 1440), day: mod((tv.day || 1) - 1 + o, 7) + 1 };
+}
+function atTime(s) { // "las 21:00" / "la 01:00" (es), "21:00" (en)
+  s = String(s || '');
+  if (LANG !== 'es') return s;
+  return (/^0?1:/.test(s) ? 'la ' : 'las ') + s;
+}
+function dayName(d) { return D.days[mod(d - 1, 7)]; }
+function dayLc(d) { return D.daysLc[mod(d - 1, 7)]; }
+function untilPhrase(ms) {
+  var a = tvLocal(tvNow()), b = tvLocal(ms), diff = b.dayOffset - a.dayOffset, at = atTime(hhmm(b.minute));
+  if (LANG === 'es') {
+    if (diff <= 0) return 'hasta ' + at;
+    if (diff === 1) return 'hasta mañana a ' + at;
+    return 'hasta el ' + dayLc(b.day) + ' a ' + at;
+  }
+  if (diff <= 0) return 'until ' + at;
+  if (diff === 1) return 'until tomorrow at ' + at;
+  return 'until ' + dayLc(b.day) + ' at ' + at;
+}
+function whenPhrase(next) {
+  var cur = tvLocal(tvNow());
+  var diff = mod((next.day || cur.day) - cur.day, 7);
+  if (diff === 0 && String(next.time) > hhmm(cur.minute)) return t('whenToday');
+  if (diff === 1) return t('whenTomorrow');
+  return t('whenDay', { d: dayLc(next.day) });
+}
+function agoText(ms) {
+  if (!ms) return '';
+  var m = Math.max(0, Math.round((tvNow() - ms) / 60000));
+  if (m < 2) return t('seenNow');
+  var ago;
+  if (m < 60) ago = t('agoMin', { n: m });
+  else if (m < 60 * 24) ago = t('agoH', { n: Math.round(m / 60) });
+  else { var dd = Math.round(m / 1440); ago = dd === 1 ? t('ago1d') : t('agoD', { n: dd }); }
+  return t('seenAgo', { ago: ago });
+}
+
+/* ------------------------------------------------------------------ network */
+function api(method, path, body) {
+  var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 10000) : 0;
+  var opt = { method: method, cache: 'no-store', credentials: 'same-origin', headers: {} };
+  if (ctrl) opt.signal = ctrl.signal;
+  if (method === 'POST') {
+    opt.headers['Content-Type'] = 'application/json';
+    opt.headers['X-TVL'] = '1';
+    opt.body = JSON.stringify(body || {});
+  }
+  return fetch(path, opt).then(function (res) {
+    return res.text().then(function (txt) {
+      var data = null;
+      if (txt) { try { data = JSON.parse(txt); } catch (e) { data = null; } }
+      if (!res.ok) throw { status: res.status, code: (data && typeof data.error === 'string') ? data.error : 'http_' + res.status };
+      return data;
+    });
+  }, function () {
+    throw { status: 0, code: 'network' };
+  }).then(function (d) { clearTimeout(timer); return d; }, function (e) {
+    clearTimeout(timer);
+    if (!e || typeof e.status !== 'number') e = { status: 0, code: 'network' };
+    throw e;
+  });
+}
+function isState(d) { return !!(d && d.tv && d.settings && Array.isArray(d.apps)); }
+
+function applyState(st) {
+  state = st;
+  skew = (typeof st.tv.now === 'number') ? st.tv.now - Date.now() : 0;
+  setOnline(true);
+  var devs = Array.isArray(st.devices) ? st.devices : [];
+  if (ui.knownDevices) {
+    devs.forEach(function (d) {
+      if (!ui.knownDevices[d.id]) { toast(t('tNewDevice', { name: d.name || '?' })); ui.pairNew = null; }
+    });
+  }
+  ui.knownDevices = Object.create(null);
+  devs.forEach(function (d) { ui.knownDevices[d.id] = true; });
+  if (!ui.schedDirty) ui.schedDraft = normSchedule(st.settings.schedule);
+  if (screen !== 'main') show('main');
+  render();
+}
+
+function refresh() {
+  var my = ++seq;
+  return api('GET', '/api/state').then(function (st) {
+    if (my > appliedSeq && isState(st)) { appliedSeq = my; applyState(st); }
+    return true;
+  }, function (e) {
+    if (e.status === 401) { goPair(t('sessionEnded')); return false; }
+    setOnline(false);
+    return false;
+  });
+}
+function schedulePoll(ms) {
+  clearTimeout(pollTimer); pollTimer = 0;
+  if (screen !== 'main' || document.hidden) return;
+  pollTimer = setTimeout(function () {
+    if (inflight > 0) { schedulePoll(2000); return; }
+    refresh().then(function (ok) { schedulePoll(ok ? 10000 : 5000); });
+  }, ms);
+}
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { clearTimeout(pollTimer); pollTimer = 0; return; }
+  if (screen === 'main') schedulePoll(0);
+  else if (screen === 'offline') start();
+});
+
+function lock(scope) {
+  if (!scope) return function () {};
+  var els = (scope.matches && scope.matches('button,input,select')) ? [scope] : Array.prototype.slice.call(scope.querySelectorAll('button,input,select'));
+  var prev = els.map(function (e) { return e.disabled; });
+  els.forEach(function (e) { e.disabled = true; });
+  scope.classList.add('busy');
+  scope.setAttribute('aria-busy', 'true');
+  return function () {
+    els.forEach(function (e, i) { if (e.isConnected) e.disabled = prev[i]; });
+    scope.classList.remove('busy');
+    scope.removeAttribute('aria-busy');
+  };
+}
+function onError(e) {
+  if (e && e.status === 401) { goPair(t('sessionEnded')); return; }
+  if (!e || e.status === 0) { setOnline(false); toast(t('errNet'), 'err'); return; }
+  toast(t('errGeneric', { e: e.code || e.status }), 'err');
+}
+// POST that answers the full state. Resolves to the state, or null on error (already reported).
+function mutate(path, body, scope, okMsg) {
+  var restore = lock(scope);
+  inflight++;
+  return api('POST', path, body).then(function (st) {
+    if (isState(st)) { appliedSeq = ++seq; applyState(st); }
+    if (okMsg) toast(okMsg);
+    return st || {};
+  }, function (e) {
+    onError(e);
+    return null;
+  }).then(function (r) { inflight--; restore(); return r; });
+}
+
+/* ------------------------------------------------------------------ toast + confirm */
+var toastTimer = 0;
+function toast(msg, kind) {
+  var el = $('toast');
+  setKids(el, [ic(kind === 'err' ? 'alert' : 'check'), h('span', { text: msg })]);
+  el.className = 'toast show' + (kind === 'err' ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.className = 'toast' + (kind === 'err' ? ' err' : ''); }, kind === 'err' ? 4500 : 2600);
+}
+function ask(title, text, okLabel) {
+  return new Promise(function (resolve) {
+    var prevFocus = document.activeElement;
+    var okB = h('button', { type: 'button', class: 'btn danger', text: okLabel });
+    var noB = h('button', { type: 'button', class: 'btn ghost', text: t('cancel') });
+    var back = h('div', { class: 'modal-back' },
+      h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'mTitle', 'aria-describedby': 'mText' },
+        h('h2', { id: 'mTitle', text: title }),
+        h('p', { id: 'mText', text: text }),
+        h('div', { class: 'btn-row' }, noB, okB)));
+    function done(v) {
+      document.removeEventListener('keydown', key);
+      back.remove();
+      if (prevFocus && prevFocus.isConnected && prevFocus.focus) prevFocus.focus();
+      resolve(v);
+    }
+    function key(e) { if (e.key === 'Escape') done(false); }
+    okB.addEventListener('click', function () { done(true); });
+    noB.addEventListener('click', function () { done(false); });
+    back.addEventListener('click', function (e) { if (e.target === back) done(false); });
+    document.addEventListener('keydown', key);
+    document.body.appendChild(back);
+    noB.focus();
+  });
+}
+
+/* ------------------------------------------------------------------ screens */
+function show(name) {
+  screen = name;
+  $('loadScreen').hidden = !(name === 'loading' || name === 'offline');
+  $('pairScreen').hidden = name !== 'pair';
+  $('mainScreen').hidden = name !== 'main';
+  $('conn').hidden = name !== 'main';
+  $('tvTime').hidden = name !== 'main';
+  if (name !== 'main') { clearTimeout(pollTimer); pollTimer = 0; document.body.classList.remove('is-offline'); }
+  if (name !== 'offline') { clearTimeout(retryTimer); retryTimer = 0; }
+  if (name === 'main') schedulePoll(10000);
+  if (name !== 'main') $('tvName').textContent = t('appName');
+  var off = name === 'offline';
+  $('loadSpin').hidden = off;
+  $('loadTitle').textContent = off ? t('noTv') : t('connecting');
+  $('loadMsg').hidden = !off;
+  $('loadMsg').textContent = off ? t('noNet') : '';
+  $('retryBtn').hidden = !off;
+}
+function setOnline(v) {
+  online = v;
+  $('conn').classList.toggle('off', !v);
+  $('connTxt').textContent = v ? t('online') : t('offline');
+  document.body.classList.toggle('is-offline', !v && screen === 'main');
+}
+function resetUi() {
+  state = null; sigs = {}; rowCache = new Map();
+  ui.picker = null; ui.customOpen = {}; ui.customVal = {};
+  ui.schedDraft = null; ui.schedDirty = false; ui.schedErr = null;
+  ui.pairNew = null; ui.knownDevices = null;
+}
+function goPair(msg, prefill) {
+  resetUi();
+  show('pair');
+  pairMessage(msg || '');
+  if (prefill) $('pairCode').value = fmtCode(prefill);
+}
+function pairMessage(msg) {
+  var el = $('pairMsg');
+  el.hidden = !msg;
+  setKids(el, msg ? [ic('alert'), h('span', { text: msg })] : []);
+}
+function showOffline() {
+  show('offline');
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(function () { if (screen === 'offline' && !document.hidden) start(); }, 6000);
+}
+
+/* ------------------------------------------------------------------ pairing */
+var CODE_RE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/;
+function normCode(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+function fmtCode(c) { c = String(c || ''); return c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c; }
+function guessName() {
+  var ua = navigator.userAgent || '';
+  if (/iPhone|iPod/.test(ua)) return 'iPhone';
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iPad';
+  if (/Android/.test(ua)) return 'Android';
+  return t('deviceName');
+}
+function pairErrText(e) {
+  if (!e) return '';
+  if (e.status === 0) return t('pairNet');
+  if (e.code === 'bad_code') return t('pairBad');
+  if (e.status === 429 || e.code === 'too_many_attempts') return t('pairMany');
+  return t('pairErr', { e: e.code || e.status });
+}
+function pairWith(code) {
+  return api('POST', '/api/pair', { code: code, name: guessName() }).then(function () { return null; }, function (e) { return e; });
+}
+function hashCode() {
+  var m = /(?:^#|&)pair=([^&]*)/.exec(location.hash || '');
+  if (!m) return '';
+  var raw = m[1];
+  try { raw = decodeURIComponent(raw); } catch (e) { /* keep raw */ }
+  return normCode(raw);
+}
+function stripHash() {
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+}
+
+$('pairForm').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var code = normCode($('pairCode').value);
+  if (code.length !== 8) { pairMessage(t('pairErrLen')); return; }
+  if (!CODE_RE.test(code)) { pairMessage(t('pairErrChars')); return; }
+  pairMessage('');
+  var restore = lock($('pairForm'));
+  pairWith(code).then(function (err) {
+    restore();
+    if (err) { pairMessage(pairErrText(err)); return; }
+    $('pairCode').value = '';
+    toast(t('paired'));
+    loadFirst(null);
+  });
+});
+$('pairCode').addEventListener('input', function () { if (!$('pairMsg').hidden) pairMessage(''); });
+$('retryBtn').addEventListener('click', function () { start(); });
+window.addEventListener('hashchange', function () { if (hashCode()) start(); });
+
+function start() {
+  clearTimeout(retryTimer);
+  var code = hashCode();
+  if (code) { stripHash(); pendingCode = code; }
+  if (screen !== 'main') show('loading');
+  if (!pendingCode) { loadFirst(null); return; }
+  var c = pendingCode;
+  pairWith(c).then(function (err) {
+    if (!err || err.status !== 0) pendingCode = ''; // keep it only to retry after a network error
+    if (!err) toast(t('paired'));
+    loadFirst(err, c);
+  });
+}
+function loadFirst(pairErr, code) {
+  var my = ++seq;
+  api('GET', '/api/state').then(function (st) {
+    if (!isState(st)) throw { status: -1, code: 'bad_state' };
+    appliedSeq = my;
+    applyState(st); // already linked: a stale #pair= link is ignored silently
+  }).catch(function (e) {
+    if (e.status === 401) goPair(pairErr ? pairErrText(pairErr) : '', pairErr && pairErr.status === 0 ? code : '');
+    else if (screen === 'main') setOnline(false);
+    else showOffline();
+  });
+}
+
+/* ------------------------------------------------------------------ rendering */
+function part(id, sig, build, force) {
+  var el = $(id);
+  if (!force) {
+    if (sigs[id] === sig) return;
+    var a = document.activeElement;
+    if (isField(a) && el.contains(a)) return; // do not clobber what the user is editing; retried next render
+  }
+  sigs[id] = sig;
+  setKids(el, build());
+}
+function render() {
+  if (!state || screen !== 'main') return;
+  $('tvName').textContent = (state.tv && state.tv.name) ? String(state.tv.name) : t('appName');
+  renderClock();
+  renderBanners();
+  renderStatus();
+  renderQuick();
+  renderApps();
+  renderSched(false);
+  renderOpts();
+  renderDevices();
+}
+function renderClock() {
+  var el = $('tvTime');
+  var txt = hhmm(tvLocal(tvNow()).minute);
+  if (el.getAttribute('data-v') === txt) return;
+  el.setAttribute('data-v', txt);
+  setKids(el, [h('b', { text: txt }), h('span', { text: t('onTv') })]);
+}
+function findApp(pkg) {
+  var apps = state.apps;
+  for (var i = 0; i < apps.length; i++) if (apps[i].package === pkg) return apps[i];
+  return null;
+}
+function num(v) { v = Number(v); return isFinite(v) ? v : 0; }
+function remaining(a) { return Math.max(0, num(a.limitMinutes) + num(a.bonusMinutes) - num(a.usedMinutes)); }
+function settingsOpenUntil() { var s = state.settings; return num(s.settingsUnlockedUntil) > tvNow() ? num(s.settingsUnlockedUntil) : 0; }
+
+// Banners -------------------------------------------------------------
+function settingsButton(cls) {
+  return btn(cls, 'settings', t('openSettings'), function (e) {
+    mutate('/api/action', { action: 'unlock', package: 'settings', minutes: 15 }, e.currentTarget, t('tSetOpen'));
+  });
+}
+function renderBanners() {
+  var s = state.settings, g = state.guard || {};
+  var vm = { on: !!s.enabled, guardOff: g.accessibility === false, canOpen: !!s.protectSettings && !settingsOpenUntil() };
+  part('banners', JSON.stringify(vm), function () {
+    var out = [];
+    if (!vm.on) {
+      out.push(h('div', { class: 'banner off', role: 'status' }, ic('power'),
+        h('div', { class: 'banner-b' },
+          h('strong', { text: t('offTitle') }), h('p', { text: t('offText') }),
+          btn('primary', 'shield', t('turnOn'), function (e) { mutate('/api/settings', { enabled: true }, e.currentTarget, t('tEnabled')); }))));
+    } else if (vm.guardOff) {
+      out.push(h('div', { class: 'banner warn', role: 'alert' }, ic('alert'),
+        h('div', { class: 'banner-b' },
+          h('strong', { text: t('guardTitle') }), h('p', { text: t('guardText') }), h('p', { class: 'path', text: t('guardHow') }),
+          vm.canOpen ? [h('p', { class: 'small', text: t('guardTip') }), settingsButton('ghost small')] : null)));
+    }
+    return out;
+  });
+}
+
+// Status card ---------------------------------------------------------
+function appStatus(a) {
+  if (a.blockedNow) {
+    var r = a.reason, icon = { locked_now: 'lock', settings: 'shield', blocked: 'ban', new_app: 'star', schedule: 'clock', time_up: 'clock' }[r] || 'ban';
+    var key = { locked_now: 1, settings: 1, blocked: 1, new_app: 1, schedule: 1, time_up: 1 }[r] ? 'r_' + r : 'r_other';
+    return { kind: 'bad', icon: icon, text: t(key) };
+  }
+  if (num(a.unlockedUntil) > tvNow()) return { kind: 'ok', icon: 'unlock', text: t('unlockedUntil', { until: untilPhrase(num(a.unlockedUntil)) }) };
+  if (a.mode === 'limit' && !a.isNew) return { kind: 'warn', icon: 'clock', text: t('left', { n: remaining(a) }) };
+  return { kind: 'ok', icon: 'check', text: t('canUse') };
+}
+function pill(st) { return h('div', { class: 'pill ' + st.kind }, ic(st.icon), h('span', { text: st.text })); }
+function usageText(a) {
+  if (a.mode === 'limit' && !a.isNew) {
+    var s = t('usedOf', { u: num(a.usedMinutes), l: num(a.limitMinutes) });
+    if (num(a.bonusMinutes) > 0) s += ' ' + t('bonusTxt', { b: num(a.bonusMinutes) });
+    return s;
+  }
+  return t('usedToday', { n: num(a.usedMinutes) });
+}
+function renderStatus() {
+  var s = state.settings, st = state.status || {}, now = tvNow();
+  var vm = { kind: 'ok', icon: 'check', head: '', sub: '' };
+  if (!s.enabled) { vm.kind = 'off'; vm.icon = 'power'; vm.head = t('stOff'); vm.sub = t('stOffSub'); }
+  else if (num(s.pausedUntil) > now) { vm.kind = 'pause'; vm.icon = 'pause'; vm.head = t('stPause'); vm.sub = t('stPauseSub', { until: untilPhrase(num(s.pausedUntil)) }); }
+  else if (st.allowedNow) {
+    if (st.until) vm.head = t('stOkUntil', { at: atTime(st.until) });
+    else { vm.head = t('stOkAll'); vm.sub = t('stOkAllSub'); }
+  }
+  else if (st.reason === 'locked_now' || s.lockedNow) { vm.kind = 'bad'; vm.icon = 'lock'; vm.head = t('stLocked'); vm.sub = t('stLockedSub'); }
+  else if (st.reason === 'schedule') {
+    vm.kind = 'bad'; vm.icon = 'clock'; vm.head = t('stSched');
+    if (st.next && st.next.time) vm.sub = t('stBack', { when: whenPhrase(st.next), at: atTime(st.next.time) });
+  }
+  else { vm.kind = 'bad'; vm.icon = 'ban'; vm.head = t('stBlocked'); }
+
+  var w = state.watching;
+  if (w && w.package) {
+    var a = findApp(w.package);
+    vm.watch = {
+      pkg: String(w.package), label: String(w.label || (a && a.label) || w.package),
+      use: a ? usageText(a) : '', since: num(w.since) ? t('sinceAt', { at: atTime(hhmm(tvLocal(num(w.since)).minute)) }) : '',
+      st: a ? appStatus(a) : null, canBlock: !!a && a.mode !== 'blocked' && !!s.enabled
+    };
+  }
+  part('statusCard', JSON.stringify(vm), function () {
+    var out = [
+      h('div', { class: 'st st-' + vm.kind },
+        h('div', { class: 'st-ic' }, ic(vm.icon)),
+        h('div', null, h('div', { class: 'st-head', text: vm.head }), vm.sub ? h('div', { class: 'st-sub', text: vm.sub }) : null)),
+      h('div', { class: 'divider' }),
+      h('div', { class: 'eyebrow', text: t('nowOnTv') })
+    ];
+    if (!vm.watch) out.push(h('p', { class: 'muted', text: t('nothingOn') }));
+    else {
+      var wv = vm.watch;
+      out.push(h('div', { class: 'watch' },
+        appIcon(wv.pkg, wv.label, true),
+        h('div', { class: 'watch-main' },
+          h('div', { class: 'watch-name', text: wv.label }),
+          h('div', { class: 'app-use', text: [wv.use, wv.since].filter(Boolean).join(' · ') }),
+          wv.st ? pill(wv.st) : null,
+          wv.canBlock ? h('div', null, btn('danger-line small', 'ban', t('blockThis'), function (e) {
+            mutate('/api/app', { package: wv.pkg, mode: 'blocked' }, e.currentTarget, t('tBlocked', { app: wv.label }));
+          })) : null)));
+    }
+    return out;
+  });
+}
+
+// Quick actions -------------------------------------------------------
+function morningMinutes() { var cur = tvLocal(tvNow()).minute; return mod(360 - cur, 1440) || 1440; }
+function renderQuick() {
+  var s = state.settings, paused = num(s.pausedUntil) > tvNow();
+  var vm = { locked: !!s.lockedNow, paused: paused, until: paused ? untilPhrase(num(s.pausedUntil)) : '', early: tvLocal(tvNow()).minute < 360 };
+  part('quickCard', JSON.stringify(vm), function () {
+    var out = [h('h2', null, ic('bolt'), h('span', { text: t('quickTitle') }))];
+    if (vm.locked) {
+      out.push(h('p', { class: 'hint', text: t('unlockAllHint') }));
+      out.push(btn('primary block big', 'unlock', t('unlockAll'), function (e) { mutate('/api/action', { action: 'unlockNow' }, e.currentTarget, t('tUnlocked')); }));
+    } else {
+      out.push(h('p', { class: 'hint', text: t('lockAllHint') }));
+      out.push(btn('danger block big', 'lock', t('lockAll'), function (e) { mutate('/api/action', { action: 'lockNow' }, e.currentTarget, t('tLocked')); }));
+    }
+    out.push(h('div', { class: 'divider' }));
+    out.push(h('h2', null, ic('pause'), h('span', { text: t('pauseTitle') })));
+    if (vm.paused) {
+      out.push(h('div', { class: 'pill warn' }, ic('pause'), h('span', { text: t('pausedUntil', { until: vm.until }) })));
+      out.push(h('div', { style: 'margin-top:12px' }, btn('primary block', 'play', t('resume'), function (e) {
+        mutate('/api/action', { action: 'pause', minutes: 0 }, e.currentTarget, t('tResumed'));
+      })));
+    } else {
+      out.push(h('p', { class: 'hint', text: t('pauseHint') }));
+      var opts = [[30, t('p30')], [60, t('p60')], [120, t('p120')], [0, vm.early ? t('pSix') : t('pMorning')]];
+      var row = h('div', { class: 'chips', role: 'group', 'aria-label': t('pauseTitle') });
+      opts.forEach(function (o) {
+        row.appendChild(h('button', { type: 'button', class: 'chip', text: o[1], onclick: function () {
+          var mins = o[0] || morningMinutes();
+          mutate('/api/action', { action: 'pause', minutes: mins }, row, t('tPaused'));
+        } }));
+      });
+      out.push(row);
+    }
+    return out;
+  });
+}
+
+// Apps ----------------------------------------------------------------
+var FILTERS = [['all', 'fAll'], ['blocked', 'fBlocked'], ['limit', 'fLimit'], ['new', 'fNew']];
+var MODES = [['allowed', 'mAllowed', 'check'], ['limit', 'mLimit', 'clock'], ['blocked', 'mBlocked', 'ban']];
+var PRESETS = [15, 30, 45, 60, 90, 120];
+function matchFilter(a, f) {
+  if (f === 'blocked') return a.mode === 'blocked' && !a.isNew;
+  if (f === 'limit') return a.mode === 'limit' && !a.isNew;
+  if (f === 'new') return !!a.isNew;
+  return true;
+}
+function fold(s) {
+  s = String(s || '').toLowerCase();
+  return s.normalize ? s.normalize('NFD').replace(/[̀-ͯ]/g, '') : s;
+}
+function renderApps() {
+  if (!state || screen !== 'main') return;
+  var apps = state.apps;
+  var counts = {};
+  FILTERS.forEach(function (f) { counts[f[0]] = apps.filter(function (a) { return matchFilter(a, f[0]); }).length; });
+  part('appsFilters', JSON.stringify([ui.filter, counts]), function () {
+    return FILTERS.map(function (f) {
+      var on = ui.filter === f[0];
+      return h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: function () { ui.filter = f[0]; renderApps(); } },
+        h('span', { text: t(f[1]) }), h('span', { class: 'count', text: counts[f[0]] }));
+    });
+  });
+
+  var q = fold(ui.query.trim());
+  var list = apps.filter(function (a) {
+    return matchFilter(a, ui.filter) && (!q || fold(a.label).indexOf(q) >= 0 || fold(a.package).indexOf(q) >= 0);
+  });
+  var listEl = $('appsList'), active = document.activeElement, els = [], seen = {};
+  list.forEach(function (a) {
+    var vm = { a: a, st: appStatus(a), picker: ui.picker === a.package, custom: !!ui.customOpen[a.package], unl: num(a.unlockedUntil) > tvNow() };
+    var sig = JSON.stringify(vm);
+    var c = rowCache.get(a.package);
+    if (!c || (c.sig !== sig && !(isField(active) && c.el.contains(active)))) {
+      c = { sig: sig, el: buildRow(a, vm) };
+      rowCache.set(a.package, c);
+    }
+    els.push(c.el);
+    seen[a.package] = true;
+  });
+  rowCache.forEach(function (v, k) { if (!seen[k]) rowCache.delete(k); });
+  if (!els.length) els.push(h('p', { class: 'empty', text: apps.length ? t('noApps') : t('noAppsAtAll') }));
+  var cur = listEl.children, same = cur.length === els.length;
+  for (var i = 0; same && i < els.length; i++) if (cur[i] !== els[i]) same = false;
+  if (!same) setKids(listEl, els);
+}
+function blurInside(el) { var a = document.activeElement; if (a && el.contains(a) && a.blur) a.blur(); }
+function buildRow(a, vm) {
+  var row = h('div', { class: 'app' + (a.isNew ? ' is-new' : '') });
+  var label = String(a.label || a.package);
+  row.appendChild(h('div', { class: 'app-top' },
+    appIcon(a.package, label, false),
+    h('div', { class: 'app-main' },
+      h('div', { class: 'app-name' }, h('span', { class: 'app-label', text: label }),
+        a.isNew ? h('span', { class: 'badge' }, ic('star'), h('span', { text: t('badgeNew') })) : null),
+      h('div', { class: 'app-use', text: usageText(a) }),
+      pill(vm.st))));
+  if (a.isNew) row.appendChild(h('p', { class: 'newhint', text: t('newHint') }));
+
+  var seg = h('div', { class: 'seg', role: 'group', 'aria-label': t('modeOf', { app: label }) });
+  MODES.forEach(function (m) {
+    var on = !a.isNew && a.mode === m[0];
+    seg.appendChild(h('button', {
+      type: 'button', class: 'seg-b m-' + m[0] + (on ? ' on' : '') + (m[0] === 'limit' && vm.picker ? ' open' : ''),
+      'aria-pressed': String(on), 'aria-expanded': m[0] === 'limit' ? String(vm.picker) : null,
+      onclick: function () { onMode(a, m[0], row); }
+    }, ic(m[2]), h('span', { text: t(m[1]) })));
+  });
+  row.appendChild(seg);
+  if (vm.picker) row.appendChild(buildPicker(a, vm, row));
+
+  var acts = [];
+  if (a.mode === 'limit' && !a.isNew) {
+    acts.push(btn('small', 'plus', t('bonus15'), function () {
+      mutate('/api/action', { action: 'bonus', package: a.package, minutes: 15 }, row, t('tBonus', { app: label }));
+    }));
+  }
+  if (vm.unl) {
+    acts.push(btn('small', 'lock', t('unlockOff'), function () {
+      mutate('/api/action', { action: 'unlock', package: a.package, minutes: 0 }, row, t('tUnlockOff', { app: label }));
+    }));
+  } else if (a.blockedNow || a.mode !== 'allowed' || a.isNew) {
+    acts.push(btn('small', 'unlock', t('unlock1h'), function () {
+      mutate('/api/action', { action: 'unlock', package: a.package, minutes: 60 }, row, t('tUnlock', { app: label }));
+    }));
+  }
+  if (acts.length) row.appendChild(h('div', { class: 'app-actions' }, acts));
+  return row;
+}
+function onMode(a, mode, row) {
+  if (mode === 'limit') {
+    ui.picker = ui.picker === a.package ? null : a.package;
+    renderApps();
+    return;
+  }
+  if (a.mode === mode && !a.isNew) { if (ui.picker === a.package) { ui.picker = null; renderApps(); } return; }
+  blurInside(row);
+  var label = String(a.label || a.package);
+  mutate('/api/app', { package: a.package, mode: mode }, row, t(mode === 'allowed' ? 'tAllowed' : 'tBlocked', { app: label })).then(function (r) {
+    if (r && ui.picker === a.package) { ui.picker = null; renderApps(); }
+  });
+}
+function setLimit(a, n, row) {
+  blurInside(row);
+  mutate('/api/app', { package: a.package, mode: 'limit', limitMinutes: n }, row, t('tLimit', { app: String(a.label || a.package), n: n })).then(function (r) {
+    if (!r) return;
+    if (ui.picker === a.package) ui.picker = null;
+    delete ui.customOpen[a.package];
+    delete ui.customVal[a.package];
+    renderApps();
+  });
+}
+function buildPicker(a, vm, row) {
+  var cur = (a.mode === 'limit' && !a.isNew) ? num(a.limitMinutes) : 0;
+  var nonPreset = cur && PRESETS.indexOf(cur) < 0;
+  var chips = h('div', { class: 'chips' });
+  PRESETS.forEach(function (n) {
+    chips.appendChild(h('button', { type: 'button', class: 'chip' + (cur === n ? ' on' : ''), 'aria-pressed': String(cur === n), text: t('nMin', { n: n }),
+      onclick: function () { setLimit(a, n, row); } }));
+  });
+  chips.appendChild(h('button', { type: 'button', class: 'chip' + (vm.custom || nonPreset ? ' on' : ''), 'aria-expanded': String(vm.custom),
+    text: nonPreset ? t('customN', { n: cur }) : t('custom'),
+    onclick: function () {
+      ui.customOpen[a.package] = !ui.customOpen[a.package];
+      renderApps();
+      var c = rowCache.get(a.package), inp = c && c.el.querySelector('input');
+      if (inp) inp.focus();
+    } }));
+  var box = h('div', { class: 'picker' }, h('div', { class: 'picker-t', text: t('limitPick') }), chips);
+  if (vm.custom) {
+    var input = h('input', { type: 'number', min: '5', max: '600', inputmode: 'numeric', placeholder: '5–600', 'aria-label': t('customAria') });
+    input.value = ui.customVal[a.package] != null ? ui.customVal[a.package] : (cur ? String(cur) : '');
+    input.addEventListener('input', function () { ui.customVal[a.package] = input.value; });
+    box.appendChild(h('form', { class: 'custom-row', novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var n = Math.round(Number(input.value));
+      if (!input.value || !isFinite(n) || n < 5 || n > 600) { toast(t('limitRange'), 'err'); input.focus(); return; }
+      setLimit(a, n, row);
+    } }, input, h('button', { type: 'submit', class: 'btn primary', text: t('ok') })));
+  }
+  box.appendChild(h('button', { type: 'button', class: 'link', text: t('cancel'), onclick: function () {
+    ui.picker = null; delete ui.customOpen[a.package]; delete ui.customVal[a.package]; renderApps();
+  } }));
+  return box;
+}
+$('appsSearch').addEventListener('input', function (e) { ui.query = e.target.value; if (state) renderApps(); });
+
+// Schedule ------------------------------------------------------------
+var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+function normSchedule(arr) {
+  var out = [];
+  for (var d = 1; d <= 7; d++) {
+    var s = null;
+    (Array.isArray(arr) ? arr : []).forEach(function (x) { if (x && Number(x.day) === d) s = x; });
+    s = s || { mode: 'all' };
+    var mode = (s.mode === 'window' || s.mode === 'none') ? s.mode : 'all';
+    out.push({ day: d, mode: mode, from: TIME_RE.test(s.from || '') ? s.from : '17:00', to: TIME_RE.test(s.to || '') ? s.to : '21:00' });
+  }
+  return out;
+}
+function schedSig() { return JSON.stringify([ui.schedDraft, tvLocal(tvNow()).day, ui.schedErr]); }
+function markDirty() { ui.schedDirty = true; ui.schedErr = null; }
+function noteFor(d) {
+  if (!TIME_RE.test(d.from) || !TIME_RE.test(d.to)) return { text: '', warn: false };
+  if (d.from === d.to) return { text: t('sameTimes'), warn: true };
+  if (d.to < d.from) return { text: t('nextDay', { at: atTime(d.to) }), warn: false };
+  return { text: '', warn: false };
+}
+function renderSched(force) {
+  if (!state || screen !== 'main' || !ui.schedDraft) return;
+  part('schedList', schedSig(), buildSchedRows, force);
+  part('schedBar', String(ui.schedDirty), buildSchedBar, force);
+}
+function buildSchedRows() {
+  var today = tvLocal(tvNow()).day;
+  return ui.schedDraft.map(function (d) {
+    var row = h('div', { class: 'day' + (ui.schedErr === d.day ? ' err' : '') });
+    var sel = h('select', { 'aria-label': t('dayMode', { d: dayLc(d.day) }) });
+    [['all', 'dAll'], ['window', 'dWindow'], ['none', 'dNone']].forEach(function (o) {
+      sel.appendChild(h('option', { value: o[0], text: t(o[1]), selected: d.mode === o[0] }));
+    });
+    sel.value = d.mode;
+    sel.addEventListener('change', function () { d.mode = sel.value; markDirty(); renderSched(true); });
+    row.appendChild(h('div', { class: 'day-top' },
+      h('span', { class: 'day-name' }, h('span', { text: dayName(d.day) }), d.day === today ? h('span', { class: 'badge', text: t('today') }) : null),
+      sel));
+    if (d.mode === 'window') {
+      var fromI = h('input', { type: 'time', value: d.from, required: true, 'aria-label': t('fromAria', { d: dayName(d.day) }) });
+      var toI = h('input', { type: 'time', value: d.to, required: true, 'aria-label': t('toAria', { d: dayName(d.day) }) });
+      var note = h('div', { class: 'day-note' });
+      var setNote = function () { var n = noteFor(d); note.textContent = n.text; note.hidden = !n.text; note.className = 'day-note' + (n.warn ? ' warnc' : ''); };
+      var upd = function () {
+        d.from = String(fromI.value || '').slice(0, 5);
+        d.to = String(toI.value || '').slice(0, 5);
+        markDirty();
+        row.classList.remove('err');
+        setNote();
+        sigs.schedList = schedSig(); // edited in place: no rebuild needed
+        part('schedBar', String(ui.schedDirty), buildSchedBar);
+      };
+      [fromI, toI].forEach(function (i) { i.addEventListener('input', upd); i.addEventListener('change', upd); });
+      setNote();
+      row.appendChild(h('div', { class: 'day-times' },
+        h('label', null, h('span', { text: t('from') }), fromI),
+        h('label', null, h('span', { text: t('to') }), toI)));
+      row.appendChild(note);
+    } else {
+      row.appendChild(h('div', { class: 'day-note', text: d.mode === 'none' ? t('nothingDay') : t('allDay') }));
+    }
+    return row;
+  });
+}
+function buildSchedBar() {
+  var bar = $('schedBar');
+  bar.classList.toggle('dirty', ui.schedDirty);
+  if (!ui.schedDirty) return [h('button', { type: 'button', class: 'btn primary block', disabled: true, text: t('saveSched') })];
+  return [
+    h('span', { class: 'savebar-t' }, ic('alert'), h('span', { text: t('unsaved') })),
+    h('div', { class: 'btn-row' },
+      h('button', { type: 'button', class: 'btn ghost', text: t('discard'), onclick: function () {
+        ui.schedDirty = false; ui.schedErr = null; ui.schedDraft = normSchedule(state.settings.schedule); renderSched(true);
+      } }),
+      btn('primary', 'check', t('saveSched'), saveSched))
+  ];
+}
+function saveSched() {
+  blurInside($('schedCard'));
+  var draft = ui.schedDraft;
+  for (var i = 0; i < draft.length; i++) {
+    var d = draft[i];
+    if (d.mode !== 'window') continue;
+    if (!TIME_RE.test(d.from) || !TIME_RE.test(d.to)) { ui.schedErr = d.day; renderSched(true); toast(t('errTimes', { d: dayLc(d.day) }), 'err'); return; }
+    if (d.from === d.to) { ui.schedErr = d.day; renderSched(true); toast(t('errSame', { d: dayLc(d.day) }), 'err'); return; }
+  }
+  var payload = draft.map(function (d) { return d.mode === 'window' ? { day: d.day, mode: 'window', from: d.from, to: d.to } : { day: d.day, mode: d.mode }; });
+  mutate('/api/settings', { schedule: payload }, $('schedCard'), t('tSchedSaved')).then(function (r) {
+    if (!r) return;
+    ui.schedDirty = false; ui.schedErr = null;
+    ui.schedDraft = normSchedule(state.settings.schedule);
+    renderSched(true);
+  });
+}
+$('copyBtn').addEventListener('click', function () {
+  if (!ui.schedDraft) return;
+  blurInside($('schedCard'));
+  var mon = ui.schedDraft[0];
+  for (var i = 1; i < 5; i++) { ui.schedDraft[i].mode = mon.mode; ui.schedDraft[i].from = mon.from; ui.schedDraft[i].to = mon.to; }
+  markDirty();
+  renderSched(true);
+  toast(t('copied'));
+});
+
+// Options -------------------------------------------------------------
+function switchRow(key, title, hint, on, first) {
+  return h('button', { type: 'button', class: 'opt' + (first ? ' first' : ''), role: 'switch', 'aria-checked': String(on),
+    onclick: function (e) { var b = {}; b[key] = !on; mutate('/api/settings', b, e.currentTarget, t('tSaved')); } },
+    h('span', { class: 'opt-txt' }, h('span', { class: 'opt-title', text: title }), h('span', { class: 'opt-hint', text: hint })),
+    h('span', { class: 'sw-wrap', 'aria-hidden': 'true' }, h('span', { class: 'sw-txt', text: on ? t('on') : t('off') }), h('span', { class: 'switch' })));
+}
+function renderOpts() {
+  var s = state.settings, open = settingsOpenUntil();
+  var vm = { p: !!s.protectSettings, n: !!s.blockNewApps, e: !!s.enabled, open: open ? untilPhrase(open) : '' };
+  part('optsCard', JSON.stringify(vm), function () {
+    var out = [h('h2', null, ic('shield'), h('span', { text: t('optsTitle') }))];
+    out.push(switchRow('protectSettings', t('optProtect'), t('optProtectHint'), vm.p, true));
+    if (vm.p) {
+      if (vm.open) {
+        out.push(h('div', { class: 'subopt' },
+          h('div', { class: 'pill warn' }, ic('unlock'), h('span', { text: t('settingsOpen', { until: vm.open }) })),
+          h('div', null, btn('ghost small', 'lock', t('closeSettings'), function (e) {
+            mutate('/api/action', { action: 'unlock', package: 'settings', minutes: 0 }, e.currentTarget, t('tSetClosed'));
+          }))));
+      } else {
+        out.push(h('div', { class: 'subopt' }, h('p', { class: 'hint small', text: t('openSettingsHint') }), settingsButton('ghost small')));
+      }
+    }
+    out.push(switchRow('blockNewApps', t('optNew'), t('optNewHint'), vm.n, false));
+    out.push(h('div', { class: 'divider' }));
+    if (vm.e) {
+      out.push(btn('danger-line block', 'power', t('disable'), function (e) {
+        var b = e.currentTarget;
+        ask(t('disableQ'), t('disableText'), t('disableOk')).then(function (yes) {
+          if (yes) mutate('/api/settings', { enabled: false }, b, t('tDisabled'));
+        });
+      }));
+    } else {
+      out.push(btn('primary block', 'shield', t('enable'), function (e) { mutate('/api/settings', { enabled: true }, e.currentTarget, t('tEnabled')); }));
+    }
+    return out;
+  });
+}
+
+// Devices -------------------------------------------------------------
+function leftText() {
+  var ms = Math.max(0, ui.pairNew.expiresAt - tvNow()), s = Math.ceil(ms / 1000);
+  return t('expiresIn', { t: Math.floor(s / 60) + ':' + pad(s % 60) });
+}
+function newPair(b) {
+  var restore = lock(b);
+  inflight++;
+  api('POST', '/api/pair/new', {}).then(function (r) {
+    var code = normCode(r && r.code);
+    if (!code) throw { status: -1, code: 'bad_response' };
+    var exp = num(r.expiresAt) || (tvNow() + 600000);
+    ui.pairNew = { code: code, url: String((r && r.url) || ''), expiresAt: exp, expired: exp <= tvNow() };
+    renderDevices();
+  }).catch(onError).then(function () { inflight--; restore(); });
+}
+function removeDevice(d, b) {
+  ask(d.current ? t('removeSelfQ') : t('removeQ', { name: d.name }), d.current ? t('removeSelfText') : t('removeText'), t('remove')).then(function (yes) {
+    if (!yes) return;
+    var restore = lock(b);
+    inflight++;
+    api('POST', '/api/devices/remove', { id: d.id }).then(function (st) {
+      if (d.current) { goPair(t('removedSelf')); return; }
+      if (isState(st)) { appliedSeq = ++seq; applyState(st); }
+      toast(t('tRemoved'));
+    }, function (e) {
+      if (e.status === 401) goPair(d.current ? t('removedSelf') : t('sessionEnded')); // removing this phone answers 401
+      else onError(e);
+    }).then(function () { inflight--; restore(); });
+  });
+}
+function renderDevices() {
+  if (!state || screen !== 'main') return;
+  var devs = (Array.isArray(state.devices) ? state.devices : []).map(function (d) {
+    return { id: String(d.id), name: String(d.name || '?'), current: !!d.current, seen: agoText(num(d.lastSeen)) };
+  });
+  var pn = ui.pairNew ? { code: ui.pairNew.code, url: ui.pairNew.url, exp: !!ui.pairNew.expired } : null;
+  part('devCard', JSON.stringify([devs, pn]), function () {
+    var out = [h('h2', null, ic('phone'), h('span', { text: t('devTitle') })), h('p', { class: 'hint', text: t('devHint') })];
+    out.push(h('div', null, devs.map(function (d) {
+      return h('div', { class: 'dev' },
+        h('span', { class: 'dev-ic' }, ic('phone')),
+        h('div', { class: 'dev-main' },
+          h('div', { class: 'dev-name' }, h('span', { text: d.name }), d.current ? h('span', { class: 'badge', text: t('thisPhone') }) : null),
+          h('div', { class: 'dev-seen', text: d.current ? t('seenNow') : d.seen })),
+        h('button', { type: 'button', class: 'btn ghost small', 'aria-label': t('removeAria', { name: d.name }), onclick: function (e) { removeDevice(d, e.currentTarget); } },
+          ic('trash'), h('span', { text: t('remove') })));
+    })));
+    if (!pn) {
+      out.push(h('div', { style: 'margin-top:12px' }, btn('primary block', 'plus', t('pairNew'), function (e) { newPair(e.currentTarget); })));
+    } else if (pn.exp) {
+      out.push(h('div', { class: 'pairnew' },
+        h('div', { class: 'pill bad' }, ic('clock'), h('span', { text: t('expired') })),
+        h('div', { class: 'btn-row' },
+          btn('primary', 'qr', t('newCode'), function (e) { newPair(e.currentTarget); }),
+          btn('ghost', null, t('close'), function () { ui.pairNew = null; renderDevices(); }))));
+    } else {
+      out.push(h('div', { class: 'pairnew' },
+        h('p', { text: t('pairNewHint') }),
+        h('img', { class: 'qr', alt: t('qrAlt'), width: '220', height: '220', src: '/api/qr.svg?text=' + encodeURIComponent(pn.url || pn.code) }),
+        h('p', { class: 'hint', text: t('pairNewCode') }),
+        h('div', { class: 'code', text: fmtCode(pn.code) }),
+        pn.url ? h('div', { class: 'url' }, h('span', { text: t('pairNewUrl') + ' ' }), h('span', { text: pn.url })) : null,
+        h('div', { class: 'countdown' }, ic('clock'), h('span', { id: 'pairLeft', text: leftText() })),
+        btn('ghost block', null, t('close'), function () { ui.pairNew = null; renderDevices(); })));
+    }
+    return out;
+  });
+}
+
+/* ------------------------------------------------------------------ ticker + boot */
+setInterval(function () {
+  if (screen !== 'main' || !state) return;
+  renderClock();
+  if (ui.pairNew && !ui.pairNew.expired) {
+    if (ui.pairNew.expiresAt - tvNow() <= 0) { ui.pairNew.expired = true; renderDevices(); }
+    else { var el = $('pairLeft'); if (el) el.textContent = leftText(); }
+  }
+}, 1000);
+
+(function i18nStatic() {
+  document.documentElement.lang = LANG;
+  document.title = t('title');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tp]'), function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-tp'))); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ta]'), function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-ta'))); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ic]'), function (el) { el.insertBefore(ic(el.getAttribute('data-ic')), el.firstChild); });
+  $('tvName').textContent = t('appName');
+})();
+start();
+})();
+</script>
+</body>
+</html>

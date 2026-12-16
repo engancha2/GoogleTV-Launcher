@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../../schema/template.schema.json",
+  "format": 1,
+  "id": "zen",
+  "name": "Zen",
+  "version": "1.0.0",
+  "author": "MappScreen",
+  "description": {
+    "en": "Light and calm: a large clock and two rows of round icons.",
+    "es": "Claro y tranquilo: un reloj grande y dos filas de iconos redondos."
+  },
+  "style": {
+    "font": "sans-serif",
+    "displayFont": "sans-serif-thin",
+    "textColor": "#2B2620",
+    "secondaryTextColor": "#8C2B2620",
+    "accentColor": "#C0843D",
+    "background": { "type": "gradient", "colors": ["#F6F2EA", "#E6DDCF"], "angle": 180 },
+    "glow": { "enabled": true, "opacity": 0.22, "x": 0.5, "y": 0.4, "radius": 0.55 },
+    "tile": {
+      "shape": "circle",
+      "width": 88,
+      "height": 88,
+      "spacing": 30,
+      "background": "#FFFFFF",
+      "iconSize": 54,
+      "label": "focused",
+      "labelSize": 13,
+      "labelColor": "#2B2620",
+      "focus": { "scale": 1.15, "borderColor": "#C0843D", "borderWidth": 3, "glow": false }
+    }
+  },
+  "layout": {
+    "padding": [60, 30, 60, 30],
+    "spacing": 14,
+    "sections": [
+      { "type": "buttons", "buttons": ["inputs", "templates", "launcher", "settings"], "align": "end" },
+      { "type": "clock", "size": 104, "date": true, "dateSize": 19, "align": "center", "light": true },
+      { "type": "spacer", "height": 22 },
+      { "type": "apps", "source": "favorites", "display": "row", "align": "center", "showTitle": false },
+      { "type": "apps", "source": "others", "display": "row", "align": "center", "showTitle": false,
+        "tile": { "width": 66, "height": 66, "iconSize": 42, "spacing": 24, "background": "#B3FFFFFF" } }
+    ]
+  }
+}

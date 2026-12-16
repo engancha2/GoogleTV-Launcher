@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schema/template.schema.json",
+  "format": 1,
+  "id": "neon",
+  "name": { "en": "Neon", "es": "Neón" },
+  "version": "1.0.0",
+  "author": "Community example",
+  "description": {
+    "en": "Example community template: synthwave wallpaper, rounded tiles and names always visible.",
+    "es": "Template de ejemplo de la comunidad: fondo synthwave, tiles redondeados y nombres siempre visibles."
+  },
+  "preview": "preview.png",
+  "style": {
+    "font": "sans-serif-condensed",
+    "displayFont": "sans-serif-black",
+    "textColor": "#F5F3FF",
+    "secondaryTextColor": "#B3C4B5FD",
+    "accentColor": "#FF2BD6",
+    "background": { "type": "image", "image": "bg.png", "color": "#0A0014", "dim": 0.1 },
+    "glow": { "enabled": true, "opacity": 0.4, "x": 0.15, "y": 0.9, "radius": 0.7 },
+    "tile": {
+      "shape": "banner",
+      "width": 150,
+      "height": 84,
+      "cornerRadius": 18,
+      "spacing": 20,
+      "background": "#33FFFFFF",
+      "label": "always",
+      "labelSize": 12,
+      "labelColor": "#E9D5FF",
+      "focus": { "scale": 1.14, "borderColor": "#22D3EE", "borderWidth": 3, "glow": true }
+    }
+  },
+  "layout": {
+    "padding": [48, 27, 48, 27],
+    "spacing": 18,
+    "sections": [
+      { "type": "header", "clock": true, "date": true, "clockSize": 34, "buttons": ["templates", "launcher", "settings"] },
+      { "type": "text", "text": { "en": "Welcome back ✦", "es": "Hola de nuevo ✦" }, "size": 15, "color": "#22D3EE" },
+      { "type": "apps", "source": "favorites", "display": "row", "title": { "en": "Pinned", "es": "Fijadas" } },
+      { "type": "apps", "source": "others", "display": "grid", "columns": 5, "title": { "en": "Everything", "es": "Todo" } }
+    ]
+  }
+}
