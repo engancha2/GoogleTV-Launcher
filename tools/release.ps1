@@ -10,7 +10,12 @@ param(
     # Optional last line of the version commit (e.g. a Co-Authored-By trailer).
     [string]$Trailer = ""
 )
-$ErrorActionPreference = "Stop"
+# git and gh print warnings on stderr: in Windows PowerShell that must not stop the script, so
+# every native command is checked by its exit code instead.
+$ErrorActionPreference = "Continue"
+function Check([string]$what) {
+    if ($LASTEXITCODE -ne 0) { throw "$what failed (exit code $LASTEXITCODE)" }
+}
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 
@@ -27,20 +32,22 @@ $text = "# Raised by tools/release.ps1 on every release. versionCode must always
 Write-Host "Version $Version (code $code)"
 
 # 2. Tests and signed build.
-& .\gradlew.bat --console=plain :app:testDebugUnitTest :app:assembleRelease
+& .\gradlew.bat --console=plain --quiet :app:testDebugUnitTest :app:assembleRelease
 if ($LASTEXITCODE -ne 0) {
     git checkout -- version.properties
     throw "Build or tests failed"
 }
 $apk = Join-Path $root "app\build\outputs\apk\release\TVLauncher-$Version.apk"
 Copy-Item (Join-Path $root "app\build\outputs\apk\release\app-release.apk") $apk -Force
+Write-Host "Built $apk"
 
 # 3. Commit, tag, push.
-git add version.properties
-if ($Trailer) { git commit -m "Version $Version" -m $Trailer } else { git commit -m "Version $Version" }
-git tag -a "v$Version" -m "TV Launcher $Version"
-git push origin HEAD
-git push origin "v$Version"
+git add version.properties; Check "git add"
+if ($Trailer) { git commit -q -m "Version $Version" -m $Trailer } else { git commit -q -m "Version $Version" }
+Check "git commit"
+git tag -a "v$Version" -m "TV Launcher $Version"; Check "git tag"
+git push -q origin HEAD; Check "git push"
+git push -q origin "v$Version"; Check "git push tag"
 
 # 4. GitHub Release with the APK: the TVs pick it up within a few hours.
 if ($Notes) {
@@ -48,4 +55,5 @@ if ($Notes) {
 } else {
     gh release create "v$Version" $apk --title "TV Launcher $Version" --generate-notes
 }
+Check "gh release create"
 Write-Host "Published: TV Launcher $Version"
