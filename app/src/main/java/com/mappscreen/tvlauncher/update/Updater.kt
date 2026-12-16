@@ -138,6 +138,7 @@ class Updater(private val app: LauncherApp) {
             return
         }
         apk = file
+        Log.i(TAG, "Downloaded $version")
         set(State.READY)
         LauncherApp.main.post { installIfReady() }
     }
@@ -152,6 +153,7 @@ class Updater(private val app: LauncherApp) {
     fun installIfReady(force: Boolean = false) {
         val file = apk ?: return
         if (state != State.READY || (!force && homeVisible) || !app.prefs.autoUpdate && !force) return
+        Log.i(TAG, "Installing $available (force=$force, homeVisible=$homeVisible)")
         set(State.INSTALLING)
         LauncherApp.io.execute {
             try {
@@ -180,6 +182,7 @@ class Updater(private val app: LauncherApp) {
 
     /** The installer answered (success, needs confirmation, failure). */
     internal fun onInstallStatus(status: Int, message: String?) {
+        Log.i(TAG, "Install status $status: $message")
         when (status) {
             PackageInstaller.STATUS_SUCCESS -> set(State.UP_TO_DATE)
             PackageInstaller.STATUS_PENDING_USER_ACTION -> Unit // the system asks; we stay INSTALLING
