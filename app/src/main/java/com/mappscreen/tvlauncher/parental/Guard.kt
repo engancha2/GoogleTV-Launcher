@@ -143,7 +143,8 @@ class Guard(private val ctx: Context) {
      * Only full-screen activities change the app in front: dialogs, toasts, the keyboard or the
      * volume bar don't.
      */
-    private fun isActivity(pkg: String, cls: String): Boolean {
+    /** True when the window [cls] of [pkg] is a full screen (an activity), not a dialog or popup. */
+    fun isActivity(pkg: String, cls: String): Boolean {
         if (cls.isEmpty()) return false
         val key = "$pkg/$cls"
         activities[key]?.let { return it }

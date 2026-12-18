@@ -120,8 +120,10 @@
         <!-- Optional: brings this launcher back when the TV's original home screen opens
              (Fire TV / Google TV, where the default home app can't be changed), and tells the
              parental control which app is in front. -->
+        <!-- directBootAware: see HomeRedirectService (keeps it on after a restart). -->
         <service
             android:name=".homekey.HomeRedirectService"
+            android:directBootAware="true"
             android:exported="true"
             android:label="@string/home_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -132,5 +134,15 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/home_redirect_service" />
         </service>
+
+        <!-- Opened once per boot and per update by HomeRedirectService: closes at once so the screen behind it
+             reports itself (BootProbe). Own task, so it never brings the launcher forward. -->
+        <activity
+            android:name=".homekey.ProbeActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>
