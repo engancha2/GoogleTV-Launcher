@@ -47,6 +47,8 @@ android {
         create("play") {
             dimension = "store"
             buildConfigField("String", "UPDATE_REPO", "\"\"")
+            // Play's automatic protection (installer check) needs API 24+; every Google TV is newer.
+            minSdk = 24
         }
     }
 
