@@ -129,6 +129,7 @@
     </plurals>
     <string name="parental_panel_at">Panel: %1$s</string>
     <string name="parental_guard_status">App watchdog (accessibility service): %1$s</string>
+    <string name="parental_guard_stopped_help">It\'s turned on in Settings, but the TV didn\'t let it start (it happens on some TCL sets after a restart or an update). Meanwhile, apps opened outside this launcher don\'t follow the rules. Turn it off and on again in Settings → Accessibility. On TCL, also let TV Launcher start by itself (Get ready) so it doesn\'t happen again.</string>
     <string name="parental_guard_off_help">Without it, only apps opened from this launcher follow the rules: apps opened from the original home screen, voice search or recommendations would not. Turn on «TV Launcher · Home button and parental control» in Settings → Accessibility.</string>
     <string name="parental_youtube_tip">The TV blocks or limits whole apps. To filter what children see inside YouTube, use YouTube Kids or a supervised Google account.</string>
     <string name="parental_cannot_open">Could not open the settings</string>
@@ -284,6 +285,8 @@
     <string name="check_home_sub">So the Home button brings you here</string>
     <string name="check_watchdog">TV Launcher service</string>
     <string name="check_watchdog_sub">Home button and parental control in every app</string>
+    <string name="check_watchdog_stopped">It\'s turned on, but the TV didn\'t let it start. Turn it off and on again</string>
+    <string name="service_stopped_notice">The TV Launcher service isn\'t running. Check it in Settings → Get ready.</string>
     <string name="check_tcl">Start with the TV on TCL</string>
     <string name="check_tcl_sub">TCL can stop TV Launcher when the TV turns on</string>
     <string name="check_weather">Weather</string>

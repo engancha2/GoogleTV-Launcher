@@ -58,6 +58,7 @@ class HomeRedirectService : AccessibilityService() {
         (applicationContext as LauncherApp).whenReady {
             if (destroyed) return@whenReady
             ready = true
+            connected = true
             guard = Guard(this).also { it.start() }
             val app = launcher
             if (app.prefs.homeRedirect || app.parental.store.config.enabled) BootProbe.runIfNeeded(this)
@@ -66,6 +67,7 @@ class HomeRedirectService : AccessibilityService() {
 
     override fun onDestroy() {
         destroyed = true
+        connected = false
         handler.removeCallbacks(lookAgain)
         guard?.stop()
         guard = null
@@ -160,15 +162,20 @@ class HomeRedirectService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
-    private companion object {
+    companion object {
+        /** True while this service runs in this process (the system started it and it got the app's data). */
+        @Volatile
+        var connected = false
+            private set
+
         /** Shortest time between two redirects (the original home reports itself 2-3 times as it opens). */
-        const val MIN_GAP_MS = 500L
+        private const val MIN_GAP_MS = 500L
         /** A second look after each redirect. */
-        const val RECHECK_MS = 1_200L
-        const val MAX_ATTEMPTS = 3
+        private const val RECHECK_MS = 1_200L
+        private const val MAX_ATTEMPTS = 3
         /** After this long without redirects, the count of attempts starts again. */
-        const val RESET_MS = 5_000L
+        private const val RESET_MS = 5_000L
         /** Screens of a replaced app that come up within this time are part of the same opening. */
-        const val REPLACE_SETTLE_MS = 2_000L
+        private const val REPLACE_SETTLE_MS = 2_000L
     }
 }

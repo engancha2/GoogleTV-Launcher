@@ -105,7 +105,7 @@ class HomeSetupActivity : Activity() {
         )
         redirectStatus.text = getString(
             R.string.setup_redirect,
-            getString(if (Device.isRedirectEnabled(this)) R.string.status_on else R.string.status_off),
+            getString(if (Device.isRedirectRunning(this)) R.string.status_on else R.string.status_off),
         )
         redirectToggle.text = getString(
             if (launcher.prefs.homeRedirect) R.string.setup_redirect_toggle_on else R.string.setup_redirect_toggle_off,

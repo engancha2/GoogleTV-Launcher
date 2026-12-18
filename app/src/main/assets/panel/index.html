@@ -400,6 +400,8 @@ var DICT = {
     guardText: 'Las apps que se abran fuera del launcher (desde el inicio original, la búsqueda por voz o una recomendación) no se controlan.',
     guardHow: 'Para encenderlo, en la tele ve a Ajustes → Accesibilidad → «TV Launcher · Botón Home y control parental» y actívalo.',
     guardTip: 'Si la tele no te deja entrar en Ajustes, ábrelos un rato desde aquí:',
+    guardStoppedTitle: 'El vigilante de la tele está activado, pero no funciona',
+    guardStoppedHow: 'La tele no lo ha dejado arrancar (pasa en algunas TCL al reiniciar o actualizar). En la tele, ve a Ajustes → Accesibilidad → «TV Launcher · Botón Home y control parental», apágalo y vuelve a encenderlo. En las TCL, permite también que TV Launcher se inicie solo para que no vuelva a pasar.',
 
     stOff: 'Control parental desactivado',
     stOffSub: 'Se puede ver todo.',
@@ -601,6 +603,8 @@ var DICT = {
     guardText: 'Apps opened outside the launcher (from the original home screen, voice search or a recommendation) are not controlled.',
     guardHow: 'To turn it on, on the TV go to Settings → Accessibility → “TV Launcher · Botón Home y control parental” and enable it.',
     guardTip: "If the TV won't let you into Settings, open them for a while from here:",
+    guardStoppedTitle: "The TV's watchdog is on, but not running",
+    guardStoppedHow: "The TV didn't let it start (it happens on some TCL sets after a restart or an update). On the TV, go to Settings → Accessibility → “TV Launcher · Botón Home y control parental”, then turn it off and on again. On TCL, also let TV Launcher start by itself so it doesn't happen again.",
 
     stOff: 'Parental controls off',
     stOffSub: 'Everything can be watched.',
@@ -1237,7 +1241,7 @@ function settingsButton(cls) {
 }
 function renderBanners() {
   var s = state.settings, g = state.guard || {};
-  var vm = { on: !!s.enabled, guardOff: g.accessibility === false, canOpen: !!s.protectSettings && !settingsOpenUntil() };
+  var vm = { on: !!s.enabled, guardOff: g.accessibility === false, guardStopped: g.stopped === true, canOpen: !!s.protectSettings && !settingsOpenUntil() };
   part('banners', JSON.stringify(vm), function () {
     var out = [];
     if (!vm.on) {
@@ -1248,7 +1252,8 @@ function renderBanners() {
     } else if (vm.guardOff) {
       out.push(h('div', { class: 'banner warn', role: 'alert' }, ic('alert'),
         h('div', { class: 'banner-b' },
-          h('strong', { text: t('guardTitle') }), h('p', { text: t('guardText') }), h('p', { class: 'path', text: t('guardHow') }),
+          h('strong', { text: t(vm.guardStopped ? 'guardStoppedTitle' : 'guardTitle') }), h('p', { text: t('guardText') }),
+          h('p', { class: 'path', text: t(vm.guardStopped ? 'guardStoppedHow' : 'guardHow') }),
           vm.canOpen ? [h('p', { class: 'small', text: t('guardTip') }), settingsButton('ghost small')] : null)));
     }
     return out;

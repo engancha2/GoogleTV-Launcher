@@ -58,18 +58,25 @@ object SetupChecks {
                 external = true, counts = true,
             ) { a, _ -> chooseHome(a) }
         }
+        // Listed as on but not running: the TV didn't let it start (TCL after a restart or an update).
+        val stopped = Device.isRedirectStopped(ctx)
         list += Item(
             Id.WATCHDOG, R.drawable.ic_accessibility,
-            ctx.getString(R.string.check_watchdog), ctx.getString(R.string.check_watchdog_sub),
-            if (Device.isRedirectEnabled(ctx)) State.DONE else State.TODO,
+            ctx.getString(R.string.check_watchdog),
+            ctx.getString(if (stopped) R.string.check_watchdog_stopped else R.string.check_watchdog_sub),
+            if (Device.isRedirectRunning(ctx)) State.DONE else State.TODO,
             external = true, counts = true,
         ) { a, _ -> openAccessibility(a) }
         if (isTcl()) {
             list += Item(
                 Id.TCL_AUTOSTART, R.drawable.ic_power,
                 ctx.getString(R.string.check_tcl), ctx.getString(R.string.check_tcl_sub),
-                if (app.prefs.tclAutostartChecked) State.DONE else State.UNKNOWN,
-                external = true, counts = false,
+                when {
+                    stopped -> State.TODO
+                    app.prefs.tclAutostartChecked -> State.DONE
+                    else -> State.UNKNOWN
+                },
+                external = true, counts = stopped,
             ) { a, done -> tclHelp(a, done) }
         }
         val weatherOn = app.prefs.widgetSetting("weather.name") != null && WidgetKind.WEATHER.id in app.prefs.widgets

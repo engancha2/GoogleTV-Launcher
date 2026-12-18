@@ -43,6 +43,7 @@ import com.mappscreen.tvlauncher.template.Template
 import com.mappscreen.tvlauncher.template.TemplateManager
 import com.mappscreen.tvlauncher.template.TemplateTooNewException
 import com.mappscreen.tvlauncher.templates.TemplatesActivity
+import com.mappscreen.tvlauncher.util.Device
 import com.mappscreen.tvlauncher.util.Dialogs
 import com.mappscreen.tvlauncher.util.TvInputs
 import com.mappscreen.tvlauncher.util.Units
@@ -65,6 +66,7 @@ class HomeActivity : Activity(), HomeCallbacks, SettingsHost {
     private val updaterListener: () -> Unit = { settings.refresh() }
     private var move: MoveState? = null
     private var moveHint: View? = null
+    private var serviceNotice: View? = null
     private var dialog: AlertDialog? = null
     private var lastFocusKey: String? = null
     private var lastFocusSection = -1
@@ -116,9 +118,47 @@ class HomeActivity : Activity(), HomeCallbacks, SettingsHost {
         settings.refresh()
         launcher.contentRows.refreshIfStale()
         maybeAskContentPermission()
+        updateServiceNotice()
+        // Right after a restart or an update the service may still be connecting: look again.
+        root.removeCallbacks(serviceNoticeCheck)
+        root.postDelayed(serviceNoticeCheck, SERVICE_RECHECK_MS)
+    }
+
+    private val serviceNoticeCheck = Runnable { if (resumed) updateServiceNotice() }
+
+    /**
+     * A notice at the top while the TV Launcher service should run but doesn't: turned on in the
+     * TV's settings but not started (TCL after a restart or an update), or needed by the parental
+     * control and off. The phone panel shows the same (PanelApi "guard").
+     */
+    private fun updateServiceNotice() {
+        val show = !Device.isRedirectRunning(this) &&
+            (Device.isRedirectEnabled(this) || launcher.parental.store.config.enabled)
+        if (!show) {
+            serviceNotice?.let { root.removeView(it) }
+            serviceNotice = null
+            return
+        }
+        if (serviceNotice != null) return
+        serviceNotice = TextView(this).apply {
+            text = getString(R.string.service_stopped_notice)
+            setTextColor(Color.WHITE)
+            textSize = 15f
+            val p = (resources.displayMetrics.density * 10).toInt()
+            setPadding(p * 2, p, p * 2, p)
+            background = GradientDrawable().apply {
+                cornerRadius = p * 3f
+                setColor(0xE6B3261E.toInt())
+            }
+        }.also {
+            root.addView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+                topMargin = (resources.displayMetrics.density * 16).toInt()
+            })
+        }
     }
 
     override fun onPause() {
+        root.removeCallbacks(serviceNoticeCheck)
         resumed = false
         // A downloaded update is installed when the home screen isn't in front.
         launcher.updater.homeVisible = false
@@ -563,6 +603,8 @@ class HomeActivity : Activity(), HomeCallbacks, SettingsHost {
 
     private companion object {
         const val TAG = "HomeActivity"
+        /** Second look at the service a few seconds after the home screen shows. */
+        const val SERVICE_RECHECK_MS = 4_000L
         const val REQ_CONTENT = 41
     }
 }

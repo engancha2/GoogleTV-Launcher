@@ -103,12 +103,13 @@ class ParentalActivity : Activity() {
         if (store.hasDevices()) buildManaged() else buildPairing()
 
         // The watchdog: without it only apps opened from this launcher follow the rules.
-        val guardOn = Device.isRedirectEnabled(this)
+        val guardOn = Device.isRedirectRunning(this)
         col.addView(text(17).apply {
             text = getString(R.string.parental_guard_status, getString(if (guardOn) R.string.status_on else R.string.status_off))
         }, gap(28))
         if (!guardOn) {
-            col.addView(text(14, true).apply { text = getString(R.string.parental_guard_off_help) }, wide(8))
+            val help = if (Device.isRedirectStopped(this)) R.string.parental_guard_stopped_help else R.string.parental_guard_off_help
+            col.addView(text(14, true).apply { text = getString(help) }, wide(8))
             col.addView(PillButton(this, getString(R.string.setup_open_accessibility), skin).apply {
                 setOnClickListener { start(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
             }, gap(12))

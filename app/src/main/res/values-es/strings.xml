@@ -117,6 +117,7 @@
     </plurals>
     <string name="parental_panel_at">Panel: %1$s</string>
     <string name="parental_guard_status">Vigilancia de apps (servicio de accesibilidad): %1$s</string>
+    <string name="parental_guard_stopped_help">Está activado en Ajustes, pero la tele no lo ha dejado arrancar (pasa en algunas TCL al reiniciar o actualizar). Mientras tanto, las apps que se abren fuera de este launcher no siguen las reglas. Apágalo y vuelve a encenderlo en Ajustes → Accesibilidad. En las TCL, permite también que TV Launcher se inicie solo (Puesta a punto) para que no vuelva a pasar.</string>
     <string name="parental_guard_off_help">Sin ella, solo las apps que se abren desde este launcher siguen las reglas; las que se abren desde el inicio original, la búsqueda por voz o las recomendaciones no. Activa «TV Launcher · Botón Home y control parental» en Ajustes → Accesibilidad.</string>
     <string name="parental_youtube_tip">La tele bloquea o limita apps enteras. Para filtrar lo que ven dentro de YouTube, usa YouTube Kids o una cuenta de Google supervisada.</string>
     <string name="parental_cannot_open">No se pudieron abrir los ajustes</string>
@@ -272,6 +273,8 @@
     <string name="check_home_sub">Para que el botón Home te traiga aquí</string>
     <string name="check_watchdog">Servicio de TV Launcher</string>
     <string name="check_watchdog_sub">Botón Home y control parental en todas las apps</string>
+    <string name="check_watchdog_stopped">Está activado, pero la tele no lo ha dejado arrancar. Apágalo y vuelve a encenderlo</string>
+    <string name="service_stopped_notice">El servicio de TV Launcher no está funcionando. Revísalo en Ajustes → Puesta a punto.</string>
     <string name="check_tcl">Inicio automático en TCL</string>
     <string name="check_tcl_sub">TCL puede bloquear TV Launcher al encender la tele</string>
     <string name="check_weather">Tiempo</string>

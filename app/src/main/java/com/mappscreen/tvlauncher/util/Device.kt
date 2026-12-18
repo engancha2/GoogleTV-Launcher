@@ -1,5 +1,6 @@
 package com.mappscreen.tvlauncher.util
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -8,6 +9,7 @@ import android.media.tv.TvContract
 import android.media.tv.TvInputManager
 import android.os.Build
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 import com.mappscreen.tvlauncher.R
 import com.mappscreen.tvlauncher.homekey.HomeRedirectService
 import com.mappscreen.tvlauncher.homekey.StockLaunchers
@@ -45,6 +47,27 @@ object Device {
         return ri?.activityInfo?.packageName == ctx.packageName
     }
 
+    /**
+     * The service is on and actually running. A TV can list it as on and still not start it: TCL's
+     * boot manager refuses it after a restart or an update while TV Launcher isn't allowed to start
+     * by itself, and Android then writes accessibility_enabled=0.
+     */
+    fun isRedirectRunning(ctx: Context): Boolean {
+        if (HomeRedirectService.connected) return true
+        val am = ctx.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager ?: return false
+        val mine = ComponentName(ctx, HomeRedirectService::class.java)
+        return try {
+            am.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+                .any { ComponentName.unflattenFromString(it.id) == mine }
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** On in the settings but not running (see [isRedirectRunning]): something stopped it. */
+    fun isRedirectStopped(ctx: Context): Boolean = isRedirectEnabled(ctx) && !isRedirectRunning(ctx)
+
+    /** The service is listed as on in the TV's accessibility settings (it may not be running). */
     fun isRedirectEnabled(ctx: Context): Boolean {
         val enabled = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
             ?: return false

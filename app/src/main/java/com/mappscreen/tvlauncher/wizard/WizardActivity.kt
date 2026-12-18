@@ -123,7 +123,7 @@ class WizardActivity : Activity() {
 
     private fun isDone(s: Step): Boolean = when (s) {
         Step.HOME -> Device.isDefaultHome(this)
-        Step.WATCHDOG -> Device.isRedirectEnabled(this)
+        Step.WATCHDOG -> Device.isRedirectRunning(this)
         Step.TCL -> launcher.prefs.tclAutostartChecked
         Step.WEATHER -> launcher.prefs.widgetSetting("weather.name") != null && WidgetKind.WEATHER.id in launcher.prefs.widgets
         Step.PARENTAL -> launcher.parental.store.hasDevices()

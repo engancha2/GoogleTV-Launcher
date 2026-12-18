@@ -195,7 +195,8 @@ class PanelApi(private val app: LauncherApp, private val parental: Parental) {
             put("minute", m.minute)
             put("time", ParentalRules.formatTime(m.minute))
         })
-        o.put("guard", JSONObject().put("accessibility", Device.isRedirectEnabled(app)))
+        // accessibility: actually running. stopped: on in the TV's settings, but the TV didn't let it start.
+        o.put("guard", JSONObject().put("accessibility", Device.isRedirectRunning(app)).put("stopped", Device.isRedirectStopped(app)))
 
         val w = parental.watching
         o.put("watching", if (w == null) JSONObject.NULL else JSONObject().apply {

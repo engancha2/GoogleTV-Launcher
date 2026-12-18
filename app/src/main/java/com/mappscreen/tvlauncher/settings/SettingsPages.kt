@@ -256,7 +256,7 @@ object SettingsPages {
         val buttonApps = AppButtons.BUTTON_APPS.mapNotNull { pkg -> apps.firstOrNull { it.key == pkg } }
         if (buttonApps.isEmpty()) return@Page
         section(a.getString(R.string.app_buttons_title))
-        text(a.getString(if (Device.isRedirectEnabled(a)) R.string.app_buttons_intro else R.string.app_buttons_needs_service))
+        text(a.getString(if (Device.isRedirectRunning(a)) R.string.app_buttons_intro else R.string.app_buttons_needs_service))
         val chosen = launcher.prefs.appButtons
         for (src in buttonApps) {
             val target = chosen[src.key]?.let { t -> apps.firstOrNull { it.key == t } }
