@@ -107,7 +107,7 @@
     <string name="setup_help_androidtv">Press “Choose home app” and pick TV Launcher. If your TV has no such option, turn on the accessibility service “TV Launcher · Home button and parental control” or disable the original launcher with ADB (see the docs).</string>
 
     <string name="home_service_label">TV Launcher · Home button and parental control</string>
-    <string name="home_service_description">Detects which app comes to the front, to show TV Launcher instead of the TV\'s original home screen and to apply the parental control. It only receives the app\'s name and never reads what is on screen.</string>
+    <string name="home_service_description">Detects which app comes to the front, to show TV Launcher instead of the TV\'s original home screen, to apply the parental control and, if you choose so, to change what the remote\'s app buttons open. It only receives the app\'s name and never reads what is on screen.</string>
 
     <!-- Parental control -->
     <string name="menu_parental">Parental control</string>
@@ -295,6 +295,7 @@
     <string name="disclosure_body">TV Launcher is a home screen, not an accessibility tool. This optional service lets it:</string>
     <string name="disclosure_home">come back when you press Home, even where another home screen is the default (Google TV, Fire TV)</string>
     <string name="disclosure_parental">apply the parental control: know which app is open, cover it when it can\'t be used and count the minutes</string>
+    <string name="disclosure_buttons">if you choose so in Remote control, open another app when the Netflix, YouTube… button is pressed</string>
     <string name="disclosure_data">It only receives the name of the app in front. It never reads what is on screen, and nothing leaves the TV.</string>
     <string name="disclosure_accept">Accept and continue</string>
     <string name="tcl_help_body">TCL TVs have «Safety Guard», which can stop installed apps from starting with the TV. Open Safety Guard → Permission Shield → Auto Launch Permission and set TV Launcher to «Open». If it can\'t be changed, turn off «Auto Manager» first.</string>

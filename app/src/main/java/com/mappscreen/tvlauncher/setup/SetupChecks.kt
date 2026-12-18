@@ -119,6 +119,7 @@ object SetupChecks {
             bullets = listOf(
                 a.getString(R.string.disclosure_home),
                 a.getString(R.string.disclosure_parental),
+                a.getString(R.string.disclosure_buttons),
                 a.getString(R.string.disclosure_data),
             ),
             buttons = listOf(

@@ -95,7 +95,7 @@
     <string name="setup_help_androidtv">Pulsa «Elegir app de inicio» y selecciona TV Launcher. Si tu TV no tiene esa opción, activa el servicio de accesibilidad «TV Launcher · Botón Home y control parental» o desactiva el launcher original por ADB (mira la documentación).</string>
 
     <string name="home_service_label">TV Launcher · Botón Home y control parental</string>
-    <string name="home_service_description">Detecta qué app se abre, para mostrar TV Launcher en lugar del inicio original de la TV y para aplicar el control parental. Solo recibe el nombre de la app y nunca lee lo que hay en pantalla.</string>
+    <string name="home_service_description">Detecta qué app se abre, para mostrar TV Launcher en lugar del inicio original de la TV, para aplicar el control parental y, si lo eliges, para cambiar qué abren los botones de apps del mando. Solo recibe el nombre de la app y nunca lee lo que hay en pantalla.</string>
 
     <!-- Control parental -->
     <string name="menu_parental">Control parental</string>
@@ -283,6 +283,7 @@
     <string name="disclosure_body">TV Launcher es una pantalla de inicio, no una herramienta de accesibilidad. Este servicio opcional le permite:</string>
     <string name="disclosure_home">volver cuando pulsas Home, aunque otra pantalla de inicio sea la predeterminada (Google TV, Fire TV)</string>
     <string name="disclosure_parental">aplicar el control parental: saber qué app está abierta, taparla cuando no se puede usar y contar los minutos</string>
+    <string name="disclosure_buttons">si lo eliges en Mando a distancia, abrir otra app cuando se pulsa el botón de Netflix, YouTube…</string>
     <string name="disclosure_data">Solo recibe el nombre de la app que está delante. Nunca lee lo que hay en pantalla y nada sale de la tele.</string>
     <string name="disclosure_accept">Aceptar y continuar</string>
     <string name="tcl_help_body">Las teles TCL traen «Safety Guard», que puede impedir que las apps instaladas arranquen con la tele. Abre Safety Guard → Permission Shield → Auto Launch Permission y pon TV Launcher en «Open». Si no te deja, desactiva antes «Auto Manager».</string>
