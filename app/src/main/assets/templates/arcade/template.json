@@ -3,7 +3,7 @@
   "format": 1,
   "id": "arcade",
   "name": "Arcade",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "MappScreen",
   "description": {
     "en": "Arcade cabinet: a vertical wheel with all your apps, a big pixelated screen and INSERT COIN.",
@@ -50,7 +50,7 @@
       {
         "type": "hero", "height": 318, "art": true, "artAlign": "top", "align": "center",
         "nameSize": 20, "hint": false, "pixelate": 3, "artRadius": 4,
-        "artBorder": { "color": "#7FDBFF", "width": 3 }
+        "artBorder": { "color": "#7FDBFF", "width": 3 }, "content": true
       },
       { "type": "text", "text": "INSERT COIN", "size": 15, "align": "center", "color": "#FFE066", "blink": true },
       { "type": "buttons", "buttons": ["inputs", "templates", "launcher", "settings"], "align": "center" }

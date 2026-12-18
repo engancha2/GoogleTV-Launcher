@@ -165,6 +165,11 @@ sealed class Section {
         val artBorderWidth: Int = 0,
         /** Pixel size for the art, in canvas units (0 = off). */
         val pixelate: Int = 0,
+        /**
+         * The content rows play inside the art, like on a screen: for layouts drawn to fit their
+         * background, where an extra section would push everything out of place. Needs [art].
+         */
+        val content: Boolean = false,
     ) : Section()
 
     class Apps(
@@ -202,7 +207,8 @@ sealed class Section {
 
     /**
      * Rows published by other apps ("Continue watching"…, docs/CONTENT_ROWS.md). Templates
-     * without this section get it after their first apps section.
+     * without this section (or a hero showing them, [Hero.content]) get it after their first
+     * apps section.
      */
     class Content(val titleSize: Int) : Section()
 

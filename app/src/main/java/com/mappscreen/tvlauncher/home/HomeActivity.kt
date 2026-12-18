@@ -206,8 +206,9 @@ class HomeActivity : Activity(), HomeCallbacks, SettingsHost {
 
     private fun onFocusMoved(v: View?) {
         val h = home ?: return
-        // A content card ("Continue watching"…) fills the background with its art.
-        h.backdrop.show((v as? ContentCardView)?.backdrop)
+        // A content card ("Continue watching"…) fills the background with its art, unless it's
+        // inside a hero: then its art fills only the hero's screen (ContentScreenView).
+        h.backdrop.show((v as? ContentCardView)?.takeUnless { it.inScreen }?.backdrop)
         val av = v as? AppView ?: return
         lastFocusKey = av.app.key
         lastFocusSection = av.section?.let { h.sections.indexOf(it) } ?: -1
