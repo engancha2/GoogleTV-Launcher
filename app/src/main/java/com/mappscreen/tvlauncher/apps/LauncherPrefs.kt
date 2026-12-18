@@ -2,6 +2,7 @@ package com.mappscreen.tvlauncher.apps
 
 import android.content.Context
 import com.mappscreen.tvlauncher.BuildConfig
+import com.mappscreen.tvlauncher.homekey.AppButtons
 import com.mappscreen.tvlauncher.template.TemplateManager
 
 /** User choices: favorites, order, hidden apps, active template… */
@@ -71,6 +72,13 @@ class LauncherPrefs(ctx: Context) {
         get() = sp.getLong(KEY_BYPASS, 0L)
         set(v) {
             sp.edit().putLong(KEY_BYPASS, v).apply()
+        }
+
+    /** Remote app buttons that open another app: button's app package → app opened instead (AppButtons). */
+    var appButtons: Map<String, String>
+        get() = AppButtons.parse(sp.getString(KEY_APP_BUTTONS, null))
+        set(v) {
+            sp.edit().putString(KEY_APP_BUTTONS, AppButtons.format(v)).apply()
         }
 
     /** Apps whose content rows ("Continue watching"…) the user turned off. */
@@ -166,6 +174,7 @@ class LauncherPrefs(ctx: Context) {
         const val KEY_CATALOG = "catalog_url"
         const val KEY_REDIRECT = "home_redirect"
         const val KEY_BYPASS = "bypass_until"
+        const val KEY_APP_BUTTONS = "app_buttons"
         const val KEY_WIDGETS = "widgets"
         const val KEY_WIZARD = "wizard_done"
         const val KEY_AUTO_UPDATE = "auto_update"

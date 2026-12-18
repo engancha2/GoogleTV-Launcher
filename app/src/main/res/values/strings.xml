@@ -243,7 +243,7 @@
     <string name="settings_off">Off</string>
     <string name="settings_wizard">Welcome wizard</string>
     <string name="settings_wizard_sub">Go through the first-time setup again</string>
-    <string name="settings_remote">How to use the remote</string>
+    <string name="settings_remote">Remote control</string>
     <string name="settings_hidden_intro">Hidden apps don\'t appear on the home screen. Turn the switch off to show an app again.</string>
     <string name="settings_version">Version %1$s · Template format v%2$d</string>
     <string name="settings_credits">No ads, no tracking, no account. Weather from Open-Meteo.</string>
@@ -257,6 +257,12 @@
     <string name="tip_menu_sub">The Menu key, or the settings button at the top</string>
     <string name="tip_home">Home</string>
     <string name="tip_home_sub">Always back to TV Launcher (see Get ready)</string>
+    <string name="app_buttons_title">App buttons</string>
+    <string name="app_buttons_intro">Choose which app each remote button opens. From TV Launcher, each app\'s icon still opens the usual app.</string>
+    <string name="app_buttons_needs_service">Needs the TV Launcher service turned on (see Get ready). Choose which app each remote button opens.</string>
+    <string name="app_button_of">%1$s button</string>
+    <string name="app_button_same">Opens %1$s</string>
+    <string name="app_button_choose">When you press this remote button, or ask for this app by voice, the one you choose opens instead. From TV Launcher, its icon still opens the usual app.</string>
 
     <!-- Get ready checklist -->
     <string name="checklist_title">Get ready</string>

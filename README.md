@@ -74,6 +74,10 @@ de contenido son de la app de ejemplo CineMax (`tools/demo-apps`).*
 - **Botón Home en Fire TV y Google TV:** un servicio de accesibilidad opcional devuelve al
   launcher cuando se abre el inicio original, y una pantalla de ayuda explica cada caso. El mismo
   servicio hace que el control parental se aplique también a las apps abiertas fuera del launcher.
+- **Botones de apps del mando:** el botón de Netflix, YouTube, Prime Video o Disney+ puede abrir
+  otra app (por ejemplo AMET) en *Ajustes → Mando a distancia*. Desde el launcher, el icono de cada
+  app sigue abriendo la de siempre. No lee ni filtra las teclas del mando: el servicio de
+  accesibilidad ve que esa app se abre desde fuera y pone la elegida encima.
 - **Entradas HDMI y TV en directo** en las TVs que las tienen.
 - **Ligero:** Kotlin sin librerías externas. El APK release pesa unos **350 KB**, con los 10
   templates incluidos. Solo usa red para la galería y, si se activa el control parental, para su

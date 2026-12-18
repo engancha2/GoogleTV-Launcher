@@ -17,6 +17,7 @@ import com.mappscreen.tvlauncher.R
 import com.mappscreen.tvlauncher.home.BackgroundView
 import com.mappscreen.tvlauncher.home.HomeActivity
 import com.mappscreen.tvlauncher.home.Skin
+import com.mappscreen.tvlauncher.homekey.AppButtons
 import com.mappscreen.tvlauncher.launcher
 import com.mappscreen.tvlauncher.templates.PillButton
 import com.mappscreen.tvlauncher.util.Units
@@ -170,6 +171,7 @@ class BlockActivity : Activity() {
         val i = entry?.launchIntent() ?: packageManager.getLeanbackLaunchIntentForPackage(pkg) ?: packageManager.getLaunchIntentForPackage(pkg)
         if (i != null) {
             try {
+                AppButtons.openedHere(pkg)
                 startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } catch (e: Exception) {
                 goHome()

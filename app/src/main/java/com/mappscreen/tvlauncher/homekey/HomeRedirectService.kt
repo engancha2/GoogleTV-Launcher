@@ -44,6 +44,8 @@ class HomeRedirectService : AccessibilityService() {
     /** The screen in front, from the latest window event that was an activity. */
     private var frontPkg = ""
     private var frontCls = ""
+    private var lastReplacedPkg = ""
+    private var lastReplacedAt = 0L
     private var guard: Guard? = null
     private var ready = false
     private var destroyed = false
@@ -75,9 +77,12 @@ class HomeRedirectService : AccessibilityService() {
         val pkg = event.packageName?.toString() ?: return
         val cls = event.className?.toString().orEmpty()
         val guard = guard ?: return
-        guard.onWindow(pkg, cls)
         // Dialogs, toasts and popups (of the original home screen too) don't change the screen in front.
-        if (!guard.isActivity(pkg, cls)) return
+        val activity = guard.isActivity(pkg, cls)
+        // An app coming to the front from another screen (not moving between its own screens).
+        if (activity && pkg != frontPkg && replaceButtonApp(pkg)) return
+        guard.onWindow(pkg, cls)
+        if (!activity) return
         frontPkg = pkg
         frontCls = cls
         when (pkg) {
@@ -90,6 +95,44 @@ class HomeRedirectService : AccessibilityService() {
             }
         }
     }
+
+    /**
+     * A remote app button (or voice search) opened [pkg], and the person chose another app for that
+     * button ([AppButtons]): open that one on top. True if [pkg] was replaced (or is still opening
+     * after being replaced), so the event needs nothing else.
+     */
+    private fun replaceButtonApp(pkg: String): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        // The app reports 2-3 screens as it opens (splash, then its home): one replacement.
+        if (pkg == lastReplacedPkg && now - lastReplacedAt < REPLACE_SETTLE_MS) return true
+        val app = launcher
+        val target = AppButtons.replacement(pkg, app.prefs.appButtons, now) ?: return false
+        val intent = app.apps.apps.firstOrNull { it.key == target }?.launchIntent()
+            ?: packageManager.getLeanbackLaunchIntentForPackage(target)
+            ?: packageManager.getLaunchIntentForPackage(target)
+            ?: return false
+        lastReplacedPkg = pkg
+        lastReplacedAt = now
+        AppButtons.openedHere(target)
+        return try {
+            // This launcher first, then the chosen app on top of it: Back from that app comes here,
+            // not to the app it replaced (which stays behind this launcher).
+            startActivity(homeIntent())
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun homeIntent(): Intent =
+        Intent(this, HomeActivity::class.java)
+            .setAction(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_HOME)
+            .addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION,
+            )
 
     private fun redirectHome(cls: String) {
         val prefs = launcher.prefs
@@ -112,15 +155,7 @@ class HomeRedirectService : AccessibilityService() {
         // Google TV's home screen can bring itself back right after: look again in a moment.
         handler.postDelayed(lookAgain, RECHECK_MS)
 
-        startActivity(
-            Intent(this, HomeActivity::class.java)
-                .setAction(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME)
-                .addFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION,
-                ),
-        )
+        startActivity(homeIntent())
     }
 
     override fun onInterrupt() = Unit
@@ -133,5 +168,7 @@ class HomeRedirectService : AccessibilityService() {
         const val MAX_ATTEMPTS = 3
         /** After this long without redirects, the count of attempts starts again. */
         const val RESET_MS = 5_000L
+        /** Screens of a replaced app that come up within this time are part of the same opening. */
+        const val REPLACE_SETTLE_MS = 2_000L
     }
 }

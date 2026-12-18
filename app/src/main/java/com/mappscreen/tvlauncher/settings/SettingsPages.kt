@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import com.mappscreen.tvlauncher.BuildConfig
 import com.mappscreen.tvlauncher.R
+import com.mappscreen.tvlauncher.homekey.AppButtons
 import com.mappscreen.tvlauncher.launcher
 import com.mappscreen.tvlauncher.media.ContentRowsContract
 import com.mappscreen.tvlauncher.parental.ParentalActivity
@@ -17,6 +18,7 @@ import com.mappscreen.tvlauncher.ui.PillRow
 import com.mappscreen.tvlauncher.ui.ProgressRing
 import com.mappscreen.tvlauncher.ui.keyCap
 import com.mappscreen.tvlauncher.update.Updater
+import com.mappscreen.tvlauncher.util.Device
 import com.mappscreen.tvlauncher.util.Dialogs
 import com.mappscreen.tvlauncher.widgets.WidgetsActivity
 import com.mappscreen.tvlauncher.wizard.WizardActivity
@@ -247,6 +249,51 @@ object SettingsPages {
         tip("←", false, R.string.tip_back, R.string.tip_back_sub)
         tip("☰", false, R.string.tip_menu, R.string.tip_menu_sub)
         tip("⌂", false, R.string.tip_home, R.string.tip_home_sub)
+
+        // App buttons of the remote (Netflix…) that can open another app (AppButtons).
+        val launcher = a.launcher
+        val apps = launcher.apps.apps
+        val buttonApps = AppButtons.BUTTON_APPS.mapNotNull { pkg -> apps.firstOrNull { it.key == pkg } }
+        if (buttonApps.isEmpty()) return@Page
+        section(a.getString(R.string.app_buttons_title))
+        text(a.getString(if (Device.isRedirectEnabled(a)) R.string.app_buttons_intro else R.string.app_buttons_needs_service))
+        val chosen = launcher.prefs.appButtons
+        for (src in buttonApps) {
+            val target = chosen[src.key]?.let { t -> apps.firstOrNull { it.key == t } }
+            row(0, a.getString(R.string.app_button_of, src.label), value = target?.label ?: a.getString(R.string.app_button_same, src.label)) {
+                panel.push(appButtonChoice(src.key))
+            }.apply { setAppIcon(src.newIcon()) }
+        }
+    }
+
+    /** What the remote button of app [pkg] opens: that app (as always) or another one. */
+    fun appButtonChoice(pkg: String): Page = Page(null) {
+        val a = activity
+        val launcher = a.launcher
+        val apps = launcher.apps.apps
+        val src = apps.firstOrNull { it.key == pkg }
+        val label = src?.label ?: pkg
+        view(ui.label(a, a.getString(R.string.app_button_of, label), 20, ui.text, bold = true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, ui.px(8), 0, ui.px(4))
+        })
+        text(a.getString(R.string.app_button_choose))
+        val current = launcher.prefs.appButtons[pkg]
+        fun choose(target: String?) {
+            launcher.prefs.appButtons = launcher.prefs.appButtons.toMutableMap().apply {
+                if (target == null) remove(pkg) else put(pkg, target)
+            }
+            panel.onBack()
+        }
+        row(0, a.getString(R.string.app_button_same, label), value = if (current == null) "✓" else null, trailing = PillRow.Trailing.NONE) {
+            choose(null)
+        }.apply { src?.let { setAppIcon(it.newIcon()) } }
+        for (other in apps) {
+            if (other.key == pkg) continue
+            row(0, other.label, value = if (other.key == current) "✓" else null, trailing = PillRow.Trailing.NONE) {
+                choose(other.key)
+            }.apply { setAppIcon(other.newIcon()) }
+        }
     }
 
     fun about(): Page = Page(null) {

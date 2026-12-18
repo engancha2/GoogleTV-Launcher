@@ -26,6 +26,7 @@ import com.mappscreen.tvlauncher.R
 import com.mappscreen.tvlauncher.apps.AppEntry
 import com.mappscreen.tvlauncher.apps.AppLists
 import com.mappscreen.tvlauncher.apps.KnownApps
+import com.mappscreen.tvlauncher.homekey.AppButtons
 import com.mappscreen.tvlauncher.launcher
 import com.mappscreen.tvlauncher.media.ContentItem
 import com.mappscreen.tvlauncher.media.ContentRow
@@ -328,6 +329,7 @@ class HomeActivity : Activity(), HomeCallbacks, SettingsHost {
         }
         try {
             val opts = ActivityOptions.makeScaleUpAnimation(view, 0, 0, view.width, view.height).toBundle()
+            AppButtons.openedHere(app.key)
             startActivity(app.launchIntent(), opts)
             parental.remainingMinutes(app.key)?.let { left ->
                 Dialogs.toast(this, resources.getQuantityString(R.plurals.parental_minutes_left, left, left, app.label))
@@ -411,6 +413,7 @@ class HomeActivity : Activity(), HomeCallbacks, SettingsHost {
             return
         }
         try {
+            AppButtons.openedHere(item.source.pkg)
             startActivity(item.intent)
         } catch (e: Exception) {
             Log.w(TAG, "Cannot open ${item.id} of ${item.source.pkg}", e)

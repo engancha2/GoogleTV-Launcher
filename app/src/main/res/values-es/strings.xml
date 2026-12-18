@@ -231,7 +231,7 @@
     <string name="settings_off">Desactivado</string>
     <string name="settings_wizard">Asistente de bienvenida</string>
     <string name="settings_wizard_sub">Repite la configuración del primer día</string>
-    <string name="settings_remote">Cómo usar el mando</string>
+    <string name="settings_remote">Mando a distancia</string>
     <string name="settings_hidden_intro">Las apps ocultas no salen en el inicio. Apaga el interruptor para volver a mostrar una app.</string>
     <string name="settings_version">Versión %1$s · Formato de templates v%2$d</string>
     <string name="settings_credits">Sin anuncios, sin rastreo y sin cuenta. El tiempo es de Open-Meteo.</string>
@@ -245,6 +245,12 @@
     <string name="tip_menu_sub">La tecla Menú, o el botón de ajustes de arriba</string>
     <string name="tip_home">Inicio</string>
     <string name="tip_home_sub">Siempre de vuelta a TV Launcher (mira Puesta a punto)</string>
+    <string name="app_buttons_title">Botones de apps</string>
+    <string name="app_buttons_intro">Elige qué app abre cada botón del mando. Desde TV Launcher, el icono de cada app sigue abriendo la de siempre.</string>
+    <string name="app_buttons_needs_service">Necesita el servicio de TV Launcher activado (mira Puesta a punto). Elige qué app abre cada botón del mando.</string>
+    <string name="app_button_of">Botón de %1$s</string>
+    <string name="app_button_same">Abre %1$s</string>
+    <string name="app_button_choose">Al pulsar este botón del mando, o al pedir esta app por voz, se abrirá la que elijas. Desde TV Launcher, su icono sigue abriendo la de siempre.</string>
 
     <!-- Puesta a punto -->
     <string name="checklist_title">Puesta a punto</string>
