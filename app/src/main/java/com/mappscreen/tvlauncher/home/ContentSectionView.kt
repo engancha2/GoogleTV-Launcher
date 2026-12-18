@@ -443,6 +443,17 @@ class ContentScreenView(
             isSmoothScrollingEnabled = true
         }
 
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            // Room under the rows, so that the last one can also scroll up to the top.
+            val child = getChildAt(0) ?: return
+            val room = measuredHeight - paddingTop - paddingBottom
+            if (room > 0 && child.paddingBottom != room) {
+                child.setPadding(child.paddingLeft, child.paddingTop, child.paddingRight, room)
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            }
+        }
+
         override fun computeScrollDeltaToGetChildRectOnScreen(rect: Rect): Int {
             if (childCount == 0) return 0
             val child = getChildAt(0)
