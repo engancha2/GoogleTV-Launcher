@@ -42,13 +42,12 @@ class AutoSectionsTest {
     }
 
     @Test
-    fun arcadeShowsTheContentRowsInsideItsScreen() {
+    fun arcadeShowsTheContentRowsAndWidgetsInsideItsScreen() {
         val arcade = builtIn().getValue("arcade")
         val main = AutoSections.main(arcade.layout)
-        // Nothing added below the cabinet: its hero shows the rows.
-        assertTrue(main.none { it is Section.Content })
-        assertTrue(main.any { it is Section.Hero && it.content })
-        assertEquals(kinds(arcade.layout.sections), kinds(main.filter { it !is Section.Widgets }))
+        // Nothing added below the cabinet: its hero shows the rows and the widgets.
+        assertEquals(kinds(arcade.layout.sections), kinds(main))
+        assertTrue(main.any { it is Section.Hero && it.content && it.widgets })
     }
 
     @Test
@@ -61,6 +60,12 @@ class AutoSectionsTest {
         val main = AutoSections.main(placed.layout)
         assertEquals(1, main.count { it is Section.Content })
         assertEquals(20, (main.last() as Section.Content).titleSize)
+
+        // A hero that shows only the rows still gets the widgets after the first apps.
+        val rowsOnly = parse(
+            """{"format":1,"id":"rowsonly","layout":{"sections":[{"type":"hero","content":true},{"type":"apps"}]}}""",
+        )
+        assertEquals(listOf("Hero", "Apps", "Widgets"), kinds(AutoSections.main(rowsOnly.layout)))
 
         // Without apps in the main column the rows go at the end, as before.
         val noApps = parse("""{"format":1,"id":"noapps","layout":{"sections":[{"type":"text","text":"x"}]}}""")

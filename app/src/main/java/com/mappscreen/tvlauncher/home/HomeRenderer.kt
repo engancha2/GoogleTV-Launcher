@@ -103,7 +103,13 @@ class HomeRenderer(
             val v = if (s is Section.Hero) {
                 // A bleeding hero covers the column padding; its content keeps it.
                 val edge = if (bleed) Rect(padL, if (first) padT else 0, padR, 0) else null
-                HeroView(ctx, s, skin, if (bleed) width + padL + padR else width, edge, callbacks, arrow).also { heroes += it }
+                val screen = if (s.art && (s.content || s.widgets)) {
+                    HeroScreenView(ctx, skin, callbacks, prefs, arrow, s.align, s.content, s.widgets)
+                        .also { sc -> sc.widgets?.let { widgets += it } }
+                } else {
+                    null
+                }
+                HeroView(ctx, s, skin, if (bleed) width + padL + padR else width, edge, screen).also { heroes += it }
             } else {
                 sectionView(s, width, apps, prefs) ?: continue
             }
@@ -174,9 +180,12 @@ internal object AutoSections {
         return insertAfterFirstApps(main, Section.Content(15))
     }
 
-    /** Widgets go after the first apps section (or at the end), unless the template places them. */
+    /**
+     * Widgets go after the first apps section (or at the end), unless the template places them:
+     * with a `widgets` section or a hero that shows them inside its art.
+     */
     private fun withWidgets(main: List<Section>, side: List<Section>): List<Section> {
-        if ((main + side).any { it is Section.Widgets }) return main
+        if ((main + side).any { it is Section.Widgets || (it is Section.Hero && it.widgets) }) return main
         return insertAfterFirstApps(main, Section.Widgets(null, false, 16))
     }
 

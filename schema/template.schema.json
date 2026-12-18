@@ -226,7 +226,8 @@
               "additionalProperties": false
             },
             "pixelate": { "type": "number", "minimum": 0, "maximum": 32 },
-            "content": { "type": "boolean", "description": "Show the content rows (Continue watching…) inside the art, like a screen, instead of as a section. For layouts drawn to fit their background" }
+            "content": { "type": "boolean", "description": "Show the content rows (Continue watching…) inside the art, like a screen, instead of as a section. For layouts drawn to fit their background" },
+            "widgets": { "type": "boolean", "description": "Show the widgets inside the art too, after the content rows, instead of as a section" }
           },
           "additionalProperties": false
         },

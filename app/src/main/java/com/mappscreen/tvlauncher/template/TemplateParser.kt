@@ -274,8 +274,9 @@ object TemplateParser {
                 artBorderColor = frame?.color("color", Color.WHITE) ?: 0,
                 artBorderWidth = frame?.int("width", 2, 0, 12) ?: 0,
                 pixelate = o.int("pixelate", 0, 0, 32),
-                // Without art there is no screen to show the rows in: they go to their usual place.
+                // Without art there is no screen to show them in: they go to their usual place.
                 content = art && o.bool("content", false),
+                widgets = art && o.bool("widgets", false),
             )
         }
         "apps" -> Section.Apps(

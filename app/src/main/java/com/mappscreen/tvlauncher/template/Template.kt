@@ -170,6 +170,8 @@ sealed class Section {
          * background, where an extra section would push everything out of place. Needs [art].
          */
         val content: Boolean = false,
+        /** The widgets go inside the art too, after the content rows. Needs [art]. */
+        val widgets: Boolean = false,
     ) : Section()
 
     class Apps(
@@ -196,8 +198,8 @@ sealed class Section {
     class Spacer(val height: Int) : Section()
 
     /**
-     * Where the widgets the user turned on appear. Templates without this section get one after
-     * their first apps section.
+     * Where the widgets the user turned on appear. Templates without this section (or a hero
+     * showing them, [Hero.widgets]) get one after their first apps section.
      */
     class Widgets(
         val title: LText?,

@@ -156,10 +156,12 @@ son la posición del centro como fracción de la pantalla, y `radius` es una fra
 | `artBorder` | ninguno | `{ "color", "width" }` |
 | `pixelate` | 0 | Pixela el arte, igual que `tile.pixelate` |
 | `content` | false | Las filas de contenido se ven dentro del arte, como en una pantalla, en vez de como una sección más. Ver `content` abajo. Necesita `art` |
+| `widgets` | false | Lo mismo con los widgets: se ven dentro del arte, después de las filas. Necesita `art` |
 
 **`widgets`**: los widgets (tiempo, reloj mundial, sistema, red, noticias, nota y cuenta atrás)
 los activa cada usuario en el launcher. El template solo decide dónde van. Si no incluye una
-sección `widgets`, aparecen después de su primera sección `apps`, o al final si no tiene ninguna.
+sección `widgets` (ni un `hero` con `"widgets": true`), aparecen después de su primera sección
+`apps`, o al final si no tiene ninguna.
 Se dibujan con el estilo del template: fondo, borde, esquinas y fuentes de los tiles.
 
 **`content`**: las filas que publican otras apps, como AMET («Continuar viendo», «Siguiente»,
@@ -177,6 +179,10 @@ ve el arte, con una franja abajo que anuncia la primera fila y la flecha que lle
 lateral). Al llegar con las flechas, las filas tapan el arte, se desplazan dentro de él con la
 imagen de la tarjeta enfocada de fondo, y el nombre del hero muestra el título enfocado. Al
 salir, vuelve el arte. Un template con este `hero` no necesita sección `content`.
+
+Con `"widgets": true` en el mismo `hero`, los widgets también van dentro de la pantalla,
+después de las filas (y la franja dice «Widgets» si no hay filas). Así un template de
+composición fija tampoco necesita sección `widgets`.
 
 **`apps`**
 

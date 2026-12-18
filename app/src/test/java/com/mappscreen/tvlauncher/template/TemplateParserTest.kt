@@ -193,16 +193,18 @@ class TemplateParserTest {
     }
 
     @Test
-    fun heroShowsContentRowsOnlyWithArt() {
+    fun heroShowsContentRowsAndWidgetsOnlyWithArt() {
         val s = parse(
             """{"format":1,"id":"screen","layout":{"sections":[
-                {"type":"hero","content":true},
-                {"type":"hero","art":false,"content":true}
+                {"type":"hero","content":true,"widgets":true},
+                {"type":"hero","art":false,"content":true,"widgets":true},
+                {"type":"hero"}
             ]}}""",
         ).layout.sections.map { it as Section.Hero }
-        assertTrue(s[0].content)
-        // No art, no screen to show them in: the rows keep their usual place.
-        assertTrue(!s[1].content)
+        assertTrue(s[0].content && s[0].widgets)
+        // No art, no screen to show them in: rows and widgets keep their usual place.
+        assertTrue(!s[1].content && !s[1].widgets)
+        assertTrue(!s[2].content && !s[2].widgets)
     }
 
     @Test
