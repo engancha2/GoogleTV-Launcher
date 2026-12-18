@@ -15,10 +15,6 @@
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <!-- Content rows (docs/CONTENT_ROWS.md): partner apps that protect their rows with a permission. -->
     <uses-permission android:name="tv.amet.permission.READ_HOME_FEED" />
-    <!-- Self-update from GitHub Releases (docs/UPDATES.md). The second one lets Android 12+
-         install the update without asking (an app updating itself). -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- AMET debug builds (tv.amet.video.debug) are signed with another key, so they use their own name. -->
     <uses-permission android:name="tv.amet.permission.READ_HOME_FEED_DEBUG" />
 
@@ -120,11 +116,6 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTop" />
-
-        <!-- Result of a self-update install session. -->
-        <receiver
-            android:name=".update.UpdateReceiver"
-            android:exported="false" />
 
         <!-- Optional: brings this launcher back when the TV's original home screen opens
              (Fire TV / Google TV, where the default home app can't be changed), and tells the

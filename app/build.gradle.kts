@@ -37,6 +37,19 @@ android {
         buildConfig = true
     }
 
+    // Where the app is installed from. "github": APK on GitHub Releases (ADB or a browser), updates
+    // itself (docs/UPDATES.md). "play": Google Play bundle, TVs only, no self-update (docs/PLAY_STORE.md).
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("String", "UPDATE_REPO", "\"\"")
+        }
+    }
+
     signingConfigs {
         if (keystoreFile.isFile) {
             create("release") {

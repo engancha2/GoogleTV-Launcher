@@ -33,8 +33,19 @@ tools\release.ps1 -Version 0.3.0 -Notes "Qué cambia en esta versión"
 ```
 
 El script sube la versión en `version.properties` (y `versionCode` en 1), pasa los tests,
-compila el APK firmado, hace commit y la etiqueta `v0.3.0`, los sube a GitHub y crea el release
-con `TVLauncher-0.3.0.apk` adjunto. Las teles lo instalan solas en unas horas.
+compila el APK firmado y el AAB de Google Play (los deja en `dist\`), hace commit y la etiqueta
+`v0.3.0`, los sube a GitHub y crea el release con `TVLauncher-0.3.0.apk` adjunto. Las teles lo
+instalan solas en unas horas. El AAB (`TVLauncher-0.3.0-play.aab`) se sube a mano en Play Console
+([PLAY_STORE.md](PLAY_STORE.md)).
+
+Solo la variante `github` se actualiza sola. La de Google Play no lleva el actualizador ni el
+permiso de instalar paquetes, porque Google no deja que una app se actualice por su cuenta.
+
+Para instalar la versión de GitHub en una tele nueva por ADB (Play Protect no la bloquea así):
+
+```powershell
+tools\install-tv.ps1 -Ip 192.168.1.50
+```
 
 **Guarda una copia de `C:\Users\Xavi\TVLauncher-clave\`** (la clave y su `keystore.properties`)
 fuera de este PC. Sin ella no se puede publicar ninguna actualización que las teles acepten.

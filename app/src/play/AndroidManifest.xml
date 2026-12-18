@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play build (docs/PLAY_STORE.md): offered to TVs only (Android TV / Google TV), so Play
+     lists it in the TV store and never on phones. No self-update: Play installs the updates. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="true"
+        tools:replace="android:required" />
+</manifest>

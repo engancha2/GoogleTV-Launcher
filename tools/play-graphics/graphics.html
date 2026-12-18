@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Google Play store graphics (docs/PLAY_STORE.md), rendered by tools/play-graphics/render.ps1.
+     Same design as app/src/main/res/drawable/ic_launcher.xml and banner.xml.
+     Pick one with the hash: #icon, #feature-es, #feature-en, #banner -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #0B1322; }
+  body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; color: #fff; }
+  .stage { position: relative; overflow: hidden; background: #0B1322; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+  .row { position: absolute; display: flex; align-items: center; }
+  h1 { margin: 0; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .tag { margin-top: 18px; color: rgba(255,255,255,.78); font-weight: 500; }
+  .pills { display: flex; gap: 12px; margin-top: 22px; }
+  .pill { padding: 8px 18px; border-radius: 999px; background: rgba(255,255,255,.10);
+          border: 1px solid rgba(255,255,255,.18); font-weight: 600; font-size: 20px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// The four tiles of the icon: 48x48 viewport, tiles of 12 with radius 3, at 10/26.
+function tiles(size) {
+  const s = size / 48;
+  const t = (x, y, c) => `<rect x="${x * s}" y="${y * s}" width="${12 * s}" height="${12 * s}" rx="${3 * s}" fill="${c}"/>`;
+  return t(10, 10, "#4F8CFF") + t(26, 10, "#38BDF8") + t(10, 26, "#A78BFA") + t(26, 26, "#F472B6");
+}
+function logo(size, plate) {
+  const bg = plate ? `<rect width="${size}" height="${size}" rx="${size * 10 / 48}" fill="#121C30"/>` : "";
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${bg}${tiles(size)}</svg>`;
+}
+function glows(list) {
+  return list.map(([x, y, r, c]) => `<div class="glow" style="left:${x}px;top:${y}px;width:${r}px;height:${r}px;background:${c}"></div>`).join("");
+}
+const TEXT = {
+  es: { tag: "La pantalla de inicio para tu tele", pills: ["Sin publicidad", "Sin métricas", "Control parental"] },
+  en: { tag: "The home screen for your TV", pills: ["No ads", "No tracking", "Parental control"] },
+};
+const mode = (location.hash || "#icon").slice(1);
+const root = document.getElementById("root");
+
+if (mode === "icon") {
+  // Play applies its own rounded mask: full-bleed square, no shadow.
+  root.innerHTML = `<div class="stage" style="width:512px;height:512px">
+    <svg width="512" height="512" viewBox="0 0 512 512">${tiles(512)}</svg></div>`;
+} else if (mode.startsWith("feature")) {
+  const t = TEXT[mode.endsWith("en") ? "en" : "es"];
+  root.innerHTML = `<div class="stage" style="width:1024px;height:500px">
+    ${glows([[-120, -160, 520, "#4F8CFF"], [640, 260, 520, "#F472B6"], [380, -220, 380, "#A78BFA"]])}
+    <div class="row" style="left:84px;top:0;height:500px;gap:48px">
+      ${logo(220, true)}
+      <div>
+        <h1 style="font-size:84px">TV Launcher</h1>
+        <div class="tag" style="font-size:30px">${t.tag}</div>
+        <div class="pills">${t.pills.map(p => `<span class="pill">${p}</span>`).join("")}</div>
+      </div>
+    </div></div>`;
+} else if (mode === "banner") {
+  // Android TV / Google TV banner: logo and the app name, readable at small sizes.
+  root.innerHTML = `<div class="stage" style="width:1280px;height:720px">
+    ${glows([[-160, -200, 640, "#4F8CFF"], [820, 380, 640, "#F472B6"]])}
+    <div class="row" style="left:150px;top:0;height:720px;gap:64px">
+      ${logo(340, true)}
+      <h1 style="font-size:132px">TV<br>Launcher</h1>
+    </div></div>`;
+}
+</script>
+</body>
+</html>

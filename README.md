@@ -85,14 +85,18 @@ de contenido son de la app de ejemplo CineMax (`tools/demo-apps`).*
 
 Necesitas JDK 17 o superior y el Android SDK con la plataforma 35.
 
+Hay dos variantes: `github` (APK de los Releases, se actualiza sola) y `play` (Google Play, solo
+teles y sin actualizador; ver [docs/PLAY_STORE.md](docs/PLAY_STORE.md)).
+
 ```sh
-./gradlew assembleDebug           # app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest       # tests del parser de templates y de la seguridad de rutas
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleGithubDebug     # app/build/outputs/apk/github/debug/app-github-debug.apk
+./gradlew testGithubDebugUnitTest testPlayDebugUnitTest
+adb install -r app/build/outputs/apk/github/debug/app-github-debug.apk
 ```
 
-Para publicar, crea `keystore.properties` (mira `app/build.gradle.kts`) y ejecuta
-`./gradlew assembleRelease`.
+Para publicar, crea `keystore.properties` (mira `app/build.gradle.kts`) y usa
+`tools\release.ps1` ([docs/UPDATES.md](docs/UPDATES.md)): deja el APK de GitHub y el AAB de Play
+en `dist\`. Para instalarla en una tele por ADB: `tools\install-tv.ps1 -Ip 192.168.1.50`.
 
 ### Hacer que el botón Home abra el launcher
 

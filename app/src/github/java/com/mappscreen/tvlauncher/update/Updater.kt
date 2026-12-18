@@ -191,6 +191,9 @@ class Updater(private val app: LauncherApp) {
     }
 
     companion object {
+        /** This build updates itself (GitHub build with a repository set). Hides the updates UI otherwise. */
+        val ENABLED: Boolean = BuildConfig.UPDATE_REPO.isNotBlank()
+
         private const val TAG = "Updater"
         private const val FIRST_CHECK_MS = 2 * 60 * 1000L
         private const val PERIOD_MS = 6 * 60 * 60 * 1000L

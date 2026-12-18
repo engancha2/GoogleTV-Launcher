@@ -9,6 +9,7 @@ import com.mappscreen.tvlauncher.R
 import com.mappscreen.tvlauncher.launcher
 import com.mappscreen.tvlauncher.parental.ParentalActivity
 import com.mappscreen.tvlauncher.ui.GlassDialog
+import com.mappscreen.tvlauncher.update.Updater
 import com.mappscreen.tvlauncher.util.Device
 import com.mappscreen.tvlauncher.util.Dialogs
 import com.mappscreen.tvlauncher.widgets.WidgetKind
@@ -79,7 +80,7 @@ object SetupChecks {
             if (weatherOn) State.DONE else State.TODO,
             external = false, counts = true,
         ) { a, done -> WidgetSetup.enable(a, WidgetKind.WEATHER, done) }
-        if (Build.VERSION.SDK_INT >= 26 && app.prefs.autoUpdate) {
+        if (Updater.ENABLED && Build.VERSION.SDK_INT >= 26 && app.prefs.autoUpdate) {
             list += Item(
                 Id.UPDATES, R.drawable.ic_update,
                 ctx.getString(R.string.updates_allow), ctx.getString(R.string.updates_allow_sub),

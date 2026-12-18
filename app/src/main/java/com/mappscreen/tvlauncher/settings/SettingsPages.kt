@@ -78,11 +78,13 @@ object SettingsPages {
 
         section(a.getString(R.string.settings_about_section))
         row(R.drawable.ic_remote, a.getString(R.string.settings_remote)) { panel.push(remote()) }
-        val up = app.updater
-        row(
-            R.drawable.ic_update, a.getString(R.string.updates_title),
-            value = if (up.state == Updater.State.READY || up.available != null) a.getString(R.string.updates_new, up.available ?: "") else null,
-        ) { panel.push(updates()) }
+        if (Updater.ENABLED) {
+            val up = app.updater
+            row(
+                R.drawable.ic_update, a.getString(R.string.updates_title),
+                value = if (up.state == Updater.State.READY || up.available != null) a.getString(R.string.updates_new, up.available ?: "") else null,
+            ) { panel.push(updates()) }
+        }
         row(R.drawable.ic_info, a.getString(R.string.menu_about), value = BuildConfig.VERSION_NAME) { panel.push(about()) }
     }
 

@@ -14,3 +14,4 @@ keystore.properties
 # Local research (screenshots of other apps and of a family TV): not published.
 docs/research/
 .kotlin/
+dist/

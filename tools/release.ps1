@@ -1,5 +1,5 @@
 # Publishes a new version of TV Launcher (docs/UPDATES.md): raises the version, runs the tests,
-# builds the signed APK, commits, tags, pushes and creates the GitHub Release the TVs update from.
+# builds the signed APK and Play bundle, commits, tags, pushes and creates the GitHub Release the TVs update from.
 #
 #   tools\release.ps1 -Version 0.3.0 -Notes "What changes"
 #
@@ -31,15 +31,21 @@ $text = "# Raised by tools/release.ps1 on every release. versionCode must always
 [System.IO.File]::WriteAllText((Join-Path $root "version.properties"), $text, (New-Object System.Text.UTF8Encoding $false))
 Write-Host "Version $Version (code $code)"
 
-# 2. Tests and signed build.
-& .\gradlew.bat --console=plain --quiet :app:testDebugUnitTest :app:assembleRelease
+# 2. Tests and signed builds: the GitHub APK and the Google Play bundle (docs/PLAY_STORE.md),
+#    both kept in dist\ (not in git).
+& .\gradlew.bat --console=plain --quiet :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest :app:assembleGithubRelease :app:bundlePlayRelease
 if ($LASTEXITCODE -ne 0) {
     git checkout -- version.properties
     throw "Build or tests failed"
 }
-$apk = Join-Path $root "app\build\outputs\apk\release\TVLauncher-$Version.apk"
-Copy-Item (Join-Path $root "app\build\outputs\apk\release\app-release.apk") $apk -Force
+$dist = Join-Path $root "dist"
+New-Item -ItemType Directory -Force $dist | Out-Null
+$apk = Join-Path $dist "TVLauncher-$Version.apk"
+$aab = Join-Path $dist "TVLauncher-$Version-play.aab"
+Copy-Item (Join-Path $root "app\build\outputs\apk\github\release\app-github-release.apk") $apk -Force
+Copy-Item (Join-Path $root "app\build\outputs\bundle\playRelease\app-play-release.aab") $aab -Force
 Write-Host "Built $apk"
+Write-Host "Built $aab (upload it in Play Console)"
 
 # 3. Commit, tag, push.
 git add version.properties; Check "git add"
