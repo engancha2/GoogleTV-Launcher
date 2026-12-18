@@ -37,10 +37,10 @@ Gráficos (en `docs/play/`, se regeneran con `tools\play-graphics\render.ps1`):
 - Icono 512×512: `icon-512.png`
 - Gráfico destacado 1024×500: `feature-es-1024x500.png` (y `feature-en-1024x500.png`)
 - Banner de Android TV 1280×720: `tv-banner-1280x720.png`
-- Capturas de TV (1920×1080 o 1280×720, máximo 8), de `docs/screenshots/`:
-  `wizard-bienvenida.jpg`, `inicio-filas-de-contenido.jpg`, `home-noche.png`,
-  `templates-gallery.png`, `ajustes-panel.jpg`, `wizard-control-parental.jpg`,
-  `home-widgets.png`, `home-pixel.jpg`
+- Capturas de TV (1920×1080, máximo 8): `docs/play/screenshots/1-…8-….jpg`. Se hicieron en el
+  emulador `tvlauncher-tv` en español, con las apps de demostración de `tools/demo-apps` (nombres
+  y carátulas inventados: nada de marcas ni pósters reales) y sin las apps de teléfono del
+  emulador (`pm disable-user`).
 
 Categoría: **Personalización**. Correo de contacto: el de la cuenta de desarrollador. Política de
 privacidad: <https://github.com/engancha2/GoogleTV-Launcher/blob/main/docs/PRIVACY.md>

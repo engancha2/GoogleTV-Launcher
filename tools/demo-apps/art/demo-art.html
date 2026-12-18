@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- Banners and icons of the fictional demo apps, rendered by render.ps1 into
+     app/src/<app>/res/drawable-xxhdpi/banner.png and drawable-xxxhdpi/icon.png.
+     Hash: #banner-<app> (960x540) or #icon-<app> (192x192). -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: transparent; }
+  body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+  .banner { position: relative; width: 960px; height: 540px; overflow: hidden; display: flex; align-items: center; }
+  .banner .ring { position: absolute; right: -180px; top: -140px; width: 620px; height: 620px; border-radius: 50%;
+                  background: rgba(255,255,255,.10); }
+  .banner .ring2 { position: absolute; right: 40px; bottom: -260px; width: 420px; height: 420px; border-radius: 50%;
+                   background: rgba(0,0,0,.14); }
+  .banner .glyph { position: relative; margin-left: 84px; width: 210px; height: 210px; border-radius: 52px;
+                   background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center;
+                   font-size: 128px; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+  .banner .name { position: relative; margin-left: 56px; color: #fff; font-weight: 800; font-size: 104px;
+                  line-height: .95; letter-spacing: -0.02em; text-shadow: 0 6px 24px rgba(0,0,0,.25); }
+  .banner .name small { display: block; font-size: 38px; font-weight: 600; opacity: .8; margin-top: 18px; letter-spacing: 0; }
+  .icon { width: 192px; height: 192px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+          font-size: 104px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const APPS = {
+  cinemax:    ["CineMax", "#C62828", "🎬", "Películas"],
+  serieland:  ["Serieland", "#1565C0", "📺", "Series"],
+  kidstv:     ["Kids TV", "#F9A825", "🧸", "Dibujos"],
+  deportes:   ["Deportes+", "#2E7D32", "⚽", "En directo"],
+  ritmo:      ["Ritmo", "#00897B", "🎵", "Música"],
+  podcasts:   ["Podcasts", "#6A1B9A", "🎙️", ""],
+  galaxyrace: ["Galaxy Race", "#EF6C00", "🚀", "Juego"],
+  puzzlebox:  ["Puzzle Box", "#00838F", "🧩", "Juego"],
+  noticias:   ["Noticias 24", "#37474F", "📰", ""],
+  fotos:      ["Fotos", "#AD1457", "🖼️", ""],
+  tiempo:     ["El Tiempo", "#0277BD", "⛅", ""],
+  navegador:  ["Navegador", "#455A64", "🌐", "Web"],
+};
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f));
+  return `rgb(${c.join(",")})`;
+}
+const [kind, app] = (location.hash || "#banner-cinemax").slice(1).split("-");
+const [name, color, glyph, sub] = APPS[app];
+const root = document.getElementById("root");
+const bg = `linear-gradient(135deg, ${shade(color, 0.18)} 0%, ${color} 45%, ${shade(color, -0.45)} 100%)`;
+if (kind === "banner") {
+  root.innerHTML = `<div class="banner" style="background:${bg}">
+    <div class="ring"></div><div class="ring2"></div>
+    <div class="glyph">${glyph}</div>
+    <div class="name">${name.replace(" ", "<br>")}${sub ? `<small>${sub}</small>` : ""}</div></div>`;
+} else {
+  root.innerHTML = `<div class="icon" style="background:${bg}">${glyph}</div>`;
+}
+</script>
+</body>
+</html>

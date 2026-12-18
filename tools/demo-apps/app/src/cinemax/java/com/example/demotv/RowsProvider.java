@@ -119,12 +119,42 @@ public class RowsProvider extends ContentProvider {
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        int dark = Color.rgb(Color.red(color) / 4, Color.green(color) / 4, Color.blue(color) / 4);
-        p.setShader(new LinearGradient(0, 0, w, h, color, dark, Shader.TileMode.CLAMP));
+        // A small landscape per title: sky, a glowing moon, stars and three ridges of mountains.
+        java.util.Random rnd = new java.util.Random(title.hashCode());
+        int dark = mix(color, Color.BLACK, 0.8f);
+        p.setShader(new LinearGradient(0, 0, 0, h, mix(color, Color.WHITE, 0.25f), dark, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
+        float mx = w * (0.25f + rnd.nextFloat() * 0.5f), my = h * (0.18f + rnd.nextFloat() * 0.16f), mr = Math.min(w, h) * 0.11f;
+        p.setShader(new android.graphics.RadialGradient(mx, my, mr * 4.5f, 0x55FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        c.drawCircle(mx, my, mr * 4.5f, p);
         p.setShader(null);
-        p.setColor(0x33FFFFFF);
-        for (int i = 0; i < 6; i++) c.drawCircle(w * (0.2f + i * 0.15f), h * (0.3f + (i % 3) * 0.2f), h * 0.12f, p);
+        p.setColor(mix(color, Color.WHITE, 0.85f));
+        c.drawCircle(mx, my, mr, p);
+        for (int i = 0; i < 45; i++) {
+            p.setColor(Color.argb(60 + rnd.nextInt(140), 255, 255, 255));
+            c.drawCircle(rnd.nextFloat() * w, rnd.nextFloat() * h * 0.5f, 0.6f + rnd.nextFloat() * Math.max(1.2f, w / 400f), p);
+        }
+        for (int layer = 0; layer < 3; layer++) {
+            float base = h * (0.55f + layer * 0.13f);
+            android.graphics.Path ridge = new android.graphics.Path();
+            ridge.moveTo(0, h);
+            ridge.lineTo(0, base);
+            int peaks = 3 + rnd.nextInt(3);
+            for (int i = 1; i <= peaks * 2; i++) {
+                float x = w * i / (peaks * 2f);
+                float y = (i % 2 == 1) ? base - h * (0.08f + rnd.nextFloat() * 0.16f) : base + h * rnd.nextFloat() * 0.03f;
+                ridge.lineTo(x, y);
+            }
+            ridge.lineTo(w, h);
+            ridge.close();
+            p.setColor(mix(color, Color.BLACK, 0.45f + layer * 0.17f));
+            c.drawPath(ridge, p);
+        }
+        if (!backdrop) {
+            p.setShader(new LinearGradient(0, h * 0.45f, 0, h, 0x00000000, 0xCC000000, Shader.TileMode.CLAMP));
+            c.drawRect(0, h * 0.45f, w, h, p);
+            p.setShader(null);
+        }
         if (!backdrop) {
             p.setColor(Color.WHITE);
             p.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
@@ -150,6 +180,13 @@ public class RowsProvider extends ContentProvider {
             }
         }
         return b;
+    }
+
+    private static int mix(int a, int b, float f) {
+        return Color.rgb(
+            Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * f),
+            Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * f),
+            Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * f));
     }
 
     @Override

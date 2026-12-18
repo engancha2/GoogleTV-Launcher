@@ -9,7 +9,7 @@
     "en": "Green phosphor monitor: monospaced pixel font, scanlines, green apps and a blinking cursor.",
     "es": "Monitor de fósforo verde: fuente pixelada monoespaciada, scanlines, apps en verde y cursor parpadeante."
   },
-  "preview": "preview.webp",
+  "preview": "preview.jpg",
   "style": {
     "font": "fonts/pixelada-mono.ttf",
     "displayFont": "fonts/pixelada-mono.ttf",

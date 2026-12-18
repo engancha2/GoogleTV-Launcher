@@ -209,6 +209,8 @@ class IconButton(
         isFocusable = true
         isClickable = true
         contentDescription = label
+        // The focused state is the filled circle: no grey square from the system behind it.
+        if (android.os.Build.VERSION.SDK_INT >= 26) defaultFocusHighlightEnabled = false
         background = bg
         icon.setImageResource(iconRes)
         icon.imageTintList = ColorStateList.valueOf(skin.style.textColor)
