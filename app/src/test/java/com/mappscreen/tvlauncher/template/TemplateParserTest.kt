@@ -189,6 +189,20 @@ class TemplateParserTest {
         assertEquals(ArtAlign.END, plain.artAlign)
         assertTrue(!plain.backdrop && !plain.bleed)
         assertEquals(0, plain.artBorderWidth)
+        assertTrue(!plain.content)
+    }
+
+    @Test
+    fun heroShowsContentRowsOnlyWithArt() {
+        val s = parse(
+            """{"format":1,"id":"screen","layout":{"sections":[
+                {"type":"hero","content":true},
+                {"type":"hero","art":false,"content":true}
+            ]}}""",
+        ).layout.sections.map { it as Section.Hero }
+        assertTrue(s[0].content)
+        // No art, no screen to show them in: the rows keep their usual place.
+        assertTrue(!s[1].content)
     }
 
     @Test

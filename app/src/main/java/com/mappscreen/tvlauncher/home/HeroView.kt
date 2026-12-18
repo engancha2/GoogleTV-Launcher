@@ -36,6 +36,9 @@ import kotlin.math.roundToInt
  *
  * [edge] is the layout padding the hero covers when it bleeds to the screen edges, in px: the
  * content keeps that padding so it stays aligned with the rest of the screen.
+ *
+ * With [Section.Hero.content] the content rows play inside the art ([ContentScreenView]);
+ * [arrow] is the key that reaches the hero from the apps, shown in the strip that announces them.
  */
 class HeroView(
     ctx: Context,
@@ -43,16 +46,21 @@ class HeroView(
     private val skin: Skin,
     availableWidth: Int,
     edge: Rect?,
+    callbacks: HomeCallbacks? = null,
+    arrow: String = "◀",
 ) : FrameLayout(ctx) {
     private val backdrop = if (spec.backdrop) BackdropView(ctx) else null
     private val name = TextView(ctx)
     private val hint = TextView(ctx)
     private val artFrame = FrameLayout(ctx)
+    /** What the frame (shadow, corners, border) goes on: the art, or a box with the art and the rows. */
+    private val artBox = if (spec.art && spec.content && callbacks != null) FrameLayout(ctx) else artFrame
     private val art = ImageView(ctx)
     private val artBg = GradientDrawable()
     private val artW: Int
     private val artH: Int
     private var current: String? = null
+    private var currentLabel: CharSequence = ""
 
     init {
         val u = skin.u
@@ -107,15 +115,25 @@ class HeroView(
             val r = u.pxf(spec.artRadius)
             artBg.cornerRadius = r
             artFrame.background = artBg
-            artFrame.outlineProvider = object : ViewOutlineProvider() {
+            val outline = object : ViewOutlineProvider() {
                 override fun getOutline(v: View, o: Outline) = o.setRoundRect(0, 0, v.width, v.height, r)
             }
+            artFrame.outlineProvider = outline
             artFrame.clipToOutline = true
-            artFrame.elevation = u.pxf(8)
             artFrame.addView(art, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            if (artBox !== artFrame) {
+                artBox.outlineProvider = outline
+                artBox.clipToOutline = true
+                artBox.addView(artFrame, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+                artBox.addView(
+                    ContentScreenView(ctx, skin, callbacks!!, arrow, spec.align) { card -> showContent(card) },
+                    LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
+                )
+            }
+            artBox.elevation = u.pxf(8)
             if (spec.artBorderWidth > 0) {
                 val bw = u.px(spec.artBorderWidth).coerceAtLeast(1)
-                artFrame.foreground = GradientDrawable().apply {
+                artBox.foreground = GradientDrawable().apply {
                     cornerRadius = (r - bw / 2f).coerceAtLeast(0f)
                     setColor(0)
                     setStroke(bw, spec.artBorderColor)
@@ -125,21 +143,27 @@ class HeroView(
         }
 
         if (top) {
-            if (spec.art) content.addView(artFrame, LinearLayout.LayoutParams(artW, artH))
+            if (spec.art) content.addView(artBox, LinearLayout.LayoutParams(artW, artH))
             content.addView(texts, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = u.px(12)
             })
         } else {
             content.addView(texts, LinearLayout.LayoutParams(0, h, 1f))
             if (spec.art) {
-                content.addView(artFrame, LinearLayout.LayoutParams(artW, artH).apply { marginStart = u.px(24) })
+                content.addView(artBox, LinearLayout.LayoutParams(artW, artH).apply { marginStart = u.px(24) })
             }
         }
+    }
+
+    /** A content card inside the art has the focus (or none, [card] null): its title takes the name's place. */
+    private fun showContent(card: ContentCardView?) {
+        name.text = card?.item?.title ?: currentLabel
     }
 
     fun show(app: AppEntry) {
         if (app.key == current) return
         current = app.key
+        currentLabel = app.label
         name.text = app.label
         name.alpha = 0.2f
         name.animate().alpha(1f).setDuration(220).start()

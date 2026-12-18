@@ -155,6 +155,7 @@ son la posición del centro como fracción de la pantalla, y `radius` es una fra
 | `artRadius` | 12 | Radio de las esquinas del arte |
 | `artBorder` | ninguno | `{ "color", "width" }` |
 | `pixelate` | 0 | Pixela el arte, igual que `tile.pixelate` |
+| `content` | false | Las filas de contenido se ven dentro del arte, como en una pantalla, en vez de como una sección más. Ver `content` abajo. Necesita `art` |
 
 **`widgets`**: los widgets (tiempo, reloj mundial, sistema, red, noticias, nota y cuenta atrás)
 los activa cada usuario en el launcher. El template solo decide dónde van. Si no incluye una
@@ -167,6 +168,15 @@ incluye una sección `content`, aparecen justo después de su primera sección `
 tarjetas son pósteres o 16:9 según la fila, con las esquinas, el borde y el zoom al enfocar de
 `style.tile` y la barra de progreso del color de acento. Al enfocar una tarjeta, su imagen llena
 el fondo de la pantalla.
+
+Si el layout está dibujado a medida del fondo (como Arcade, con la máquina pintada en la imagen),
+una sección más descuadraría todo. Para eso está `"content": true` en el `hero`: las filas se
+ven dentro de su arte, como en la pantalla de la máquina. Mientras el foco está en otra parte se
+ve el arte, con una franja abajo que anuncia la primera fila y la flecha que lleva a ellas
+(◀ si las apps están en una barra lateral a la derecha, ▶ si está a la izquierda, ▲ sin barra
+lateral). Al llegar con las flechas, las filas tapan el arte, se desplazan dentro de él con la
+imagen de la tarjeta enfocada de fondo, y el nombre del hero muestra el título enfocado. Al
+salir, vuelve el arte. Un template con este `hero` no necesita sección `content`.
 
 **`apps`**
 

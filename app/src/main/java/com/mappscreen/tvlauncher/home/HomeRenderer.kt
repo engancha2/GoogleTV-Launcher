@@ -10,6 +10,7 @@ import com.mappscreen.tvlauncher.apps.AppEntry
 import com.mappscreen.tvlauncher.apps.AppLists
 import com.mappscreen.tvlauncher.apps.LauncherPrefs
 import com.mappscreen.tvlauncher.template.Insets
+import com.mappscreen.tvlauncher.template.Layout
 import com.mappscreen.tvlauncher.template.Section
 import com.mappscreen.tvlauncher.template.Template
 import com.mappscreen.tvlauncher.util.Units
@@ -42,8 +43,7 @@ class HomeRenderer(
 
     fun build(apps: List<AppEntry>, prefs: LauncherPrefs): RenderedHome {
         val layout = template.layout
-        val side = layout.sidebar?.sections.orEmpty()
-        val mainSections = withContent(withWidgets(layout.sections, side), side)
+        val mainSections = AutoSections.main(layout)
         val root = FrameLayout(ctx)
         val bg = BackgroundView(ctx, template)
         root.addView(bg, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -53,16 +53,18 @@ class HomeRenderer(
         val sidebar = layout.sidebar
         if (sidebar == null) {
             val width = u.screenW - u.px(layout.padding.left) - u.px(layout.padding.right)
-            root.addView(scrollColumn(mainSections, layout.padding, width, apps, prefs), FrameLayout.LayoutParams(MATCH, MATCH))
+            // A hero showing the content rows is entered from the apps, usually below it.
+            root.addView(scrollColumn(mainSections, layout.padding, width, apps, prefs, ARROW_UP), FrameLayout.LayoutParams(MATCH, MATCH))
         } else {
             val sbWidth = u.px(sidebar.width)
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
             val side = scrollColumn(
                 sidebar.sections, sidebar.padding,
                 sbWidth - u.px(sidebar.padding.left) - u.px(sidebar.padding.right), apps, prefs,
+                if (sidebar.end) ARROW_RIGHT else ARROW_LEFT,
             ).apply { setBackgroundColor(sidebar.background) }
             val mainWidth = u.screenW - sbWidth - u.px(layout.padding.left) - u.px(layout.padding.right)
-            val main = scrollColumn(mainSections, layout.padding, mainWidth, apps, prefs)
+            val main = scrollColumn(mainSections, layout.padding, mainWidth, apps, prefs, if (sidebar.end) ARROW_LEFT else ARROW_RIGHT)
             if (sidebar.end) {
                 row.addView(main, LinearLayout.LayoutParams(0, MATCH, 1f))
                 row.addView(side, LinearLayout.LayoutParams(sbWidth, MATCH))
@@ -75,28 +77,14 @@ class HomeRenderer(
         return RenderedHome(root, bg, backdrop, heroes, sections, scrollers, widgets)
     }
 
-    /** Templates that don't place the content rows get them right after their first apps section. */
-    private fun withContent(main: List<Section>, side: List<Section>): List<Section> {
-        if ((main + side).any { it is Section.Content }) return main
-        val auto = Section.Content(15)
-        val i = main.indexOfFirst { it is Section.Apps }
-        return if (i < 0) main + auto else main.subList(0, i + 1) + auto + main.subList(i + 1, main.size)
-    }
-
-    /** Templates that don't place the widgets get them after their first apps section (or at the end). */
-    private fun withWidgets(main: List<Section>, side: List<Section>): List<Section> {
-        if ((main + side).any { it is Section.Widgets }) return main
-        val auto = Section.Widgets(null, false, 16)
-        val i = main.indexOfFirst { it is Section.Apps }
-        return if (i < 0) main + auto else main.subList(0, i + 1) + auto + main.subList(i + 1, main.size)
-    }
-
+    /** [arrow]: the key that enters this column from the other one (hint of a hero showing the content rows). */
     private fun scrollColumn(
         list: List<Section>,
         padding: Insets,
         width: Int,
         apps: List<AppEntry>,
         prefs: LauncherPrefs,
+        arrow: String,
     ): TvVScroll {
         val scroll = TvVScroll(ctx, (u.screenH * 0.08f).toInt())
         val col = LinearLayout(ctx).apply {
@@ -115,7 +103,7 @@ class HomeRenderer(
             val v = if (s is Section.Hero) {
                 // A bleeding hero covers the column padding; its content keeps it.
                 val edge = if (bleed) Rect(padL, if (first) padT else 0, padR, 0) else null
-                HeroView(ctx, s, skin, if (bleed) width + padL + padR else width, edge).also { heroes += it }
+                HeroView(ctx, s, skin, if (bleed) width + padL + padR else width, edge, callbacks, arrow).also { heroes += it }
             } else {
                 sectionView(s, width, apps, prefs) ?: continue
             }
@@ -164,5 +152,36 @@ class HomeRenderer(
     private companion object {
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+        const val ARROW_LEFT = "◀"
+        const val ARROW_RIGHT = "▶"
+        const val ARROW_UP = "▲"
+    }
+}
+
+/** Sections the launcher adds to the main column of templates that don't place them. */
+internal object AutoSections {
+    fun main(layout: Layout): List<Section> {
+        val side = layout.sidebar?.sections.orEmpty()
+        return withContent(withWidgets(layout.sections, side), side)
+    }
+
+    /**
+     * Content rows go right after the first apps section, unless the template places them: with
+     * a `content` section or a hero that shows them inside its art.
+     */
+    private fun withContent(main: List<Section>, side: List<Section>): List<Section> {
+        if ((main + side).any { it is Section.Content || (it is Section.Hero && it.content) }) return main
+        return insertAfterFirstApps(main, Section.Content(15))
+    }
+
+    /** Widgets go after the first apps section (or at the end), unless the template places them. */
+    private fun withWidgets(main: List<Section>, side: List<Section>): List<Section> {
+        if ((main + side).any { it is Section.Widgets }) return main
+        return insertAfterFirstApps(main, Section.Widgets(null, false, 16))
+    }
+
+    private fun insertAfterFirstApps(main: List<Section>, auto: Section): List<Section> {
+        val i = main.indexOfFirst { it is Section.Apps }
+        return if (i < 0) main + auto else main.subList(0, i + 1) + auto + main.subList(i + 1, main.size)
     }
 }

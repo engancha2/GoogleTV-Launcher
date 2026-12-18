@@ -260,11 +260,12 @@ object TemplateParser {
         )
         "hero" -> {
             val frame = o.optJSONObject("artBorder")
+            val art = o.bool("art", true)
             Section.Hero(
                 height = o.int("height", 150, 40, 480),
                 nameSize = o.int("nameSize", 36, 10, 120),
                 hint = o.bool("hint", true),
-                art = o.bool("art", true),
+                art = art,
                 artAlign = enumOf(o.str("artAlign"), ArtAlign.END, ArtAlign.entries),
                 align = enumOf(o.str("align"), Align.START, Align.entries),
                 backdrop = o.bool("backdrop", false),
@@ -273,6 +274,8 @@ object TemplateParser {
                 artBorderColor = frame?.color("color", Color.WHITE) ?: 0,
                 artBorderWidth = frame?.int("width", 2, 0, 12) ?: 0,
                 pixelate = o.int("pixelate", 0, 0, 32),
+                // Without art there is no screen to show the rows in: they go to their usual place.
+                content = art && o.bool("content", false),
             )
         }
         "apps" -> Section.Apps(
